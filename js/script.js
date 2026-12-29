@@ -255,6 +255,12 @@ function measureCards() {
 
 measureCards();
 
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(measureCards).observe(cards[0]);
+}
+addEventListener('load', measureCards);
+addEventListener('pageshow', measureCards);
+
 /* =========================================================
   WEBGL — TUBE CATHODIQUE, DÉSATURATION ET HALO FLOU
 ========================================================= */
@@ -512,6 +518,7 @@ if (gl) {
       const vertexCount = vertices.length / 2;
 
       draw = (speed, now = performance.now()) => {
+        if (cardWidth < 80 || cardHeight < 80) measureCards();
         if (!cardWidth || !cardHeight) return;
 
         const W = window.innerWidth;
@@ -644,6 +651,8 @@ function frame(now = 0) {
       velocity += (step / dt - velocity) * (1 - Math.pow(.85, dt));
 
       const speed = calm || busy ? 0 : velocity;
+
+      if (cardWidth < 80 || cardHeight < 80) measureCards();
 
       cards.forEach((card, i) => {
         const distance = mod(i - pos + N / 2) - N / 2;
