@@ -1,0 +1,1550 @@
+const $ = id => document.getElementById(id);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+  VÉRIFICATION DES ÉLÉMENTS HTML
+========================================================= */
+
+const required = [
+  'stage', 'name', 'count', 'serie', 'himg',
+  'title', 'kind', 'year', 'place', 'desc',
+  'gal', 'back', 'next', 'btn', 'menu',
+  'list', 'ct', 'logo', 'hint',
+  'lb', 'lbimg', 'lbn', 'lbp', 'lbf', 'lbx',
+  'slider', 'gtitle', 'sprev', 'snext'
+];
+
+const missing = required.filter(id => !$(id));
+if (missing.length) {
+  console.error('Éléments HTML manquants :', missing);
+}
+
+/* Cache des éléments DOM fréquemment utilisés */
+const stageEl = $('stage');
+const serieEl = $('serie');
+const himgEl = $('himg');
+const titleEl = $('title');
+const kindEl = $('kind');
+const yearEl = $('year');
+const placeEl = $('place');
+const descEl = $('desc');
+const gtitleEl = $('gtitle');
+const galEl = $('gal');
+const sliderEl = $('slider');
+const sprevEl = $('sprev');
+const snextEl = $('snext');
+const nameEl = $('name');
+const countEl = $('count');
+const hintEl = $('hint');
+const menuEl = $('menu');
+const listEl = $('list');
+const btnEl = $('btn');
+const lbEl = $('lb');
+const lbimgEl = $('lbimg');
+const lbnEl = $('lbn');
+const panels = [...document.querySelectorAll('.panel')];
+
+/* =========================================================
+   DONNÉES DES PROJETS
+========================================================= */
+
+const S = [
+  {
+    t: 'La Rvfleuze',
+    k: 'Pagaille Festival',
+    year: '2025',
+    place: 'Place des Quinconces - Bordeaux, France',
+    desc: 'Prise de photos du show de La Rvfleuze pendant le Pagaille Festival.',
+    img: 'assets/images/rvfleuze/cover.jpg',
+    gal: [
+      'assets/images/rvfleuze/photo-01.jpg',
+      'assets/images/rvfleuze/photo-02.jpg',
+      'assets/images/rvfleuze/photo-03.jpg',
+      'assets/images/rvfleuze/cover.jpg'
+    ]
+  },
+  {
+    t: 'Pauline',
+    k: 'Photographie',
+    year: '2025',
+    place: 'Bordeaux, France',
+    desc: 'Shooting photo inspiré des codes de l’éditorial de mode.',
+    img: 'assets/images/pauline/pauline.jpg',
+    gal: [
+      'assets/images/pauline/photo-01.webp',
+      'assets/images/pauline/photo-02.webp',
+      'assets/images/pauline/photo-03.webp',
+      'assets/images/pauline/photo-04.webp',
+      'assets/images/pauline/photo-05.webp',
+      'assets/images/pauline/photo-06.webp'
+    ]
+  },
+  {
+    t: 'Aupinard',
+    k: 'Pagaille Festival',
+    year: '2025',
+    place: 'Place des Quinconces - Bordeaux, France',
+    desc: 'Prise de photos du show de Aupinard pendant le Pagaille Festival.',
+    img: 'assets/images/aupinard/cover.jpg',
+    gal: [
+      'assets/images/aupinard/cover.jpg',
+      'assets/images/aupinard/photo-03.jpg',
+      'assets/images/aupinard/photo-04.jpg',
+      'assets/images/aupinard/photo-01.jpg',
+      'assets/images/aupinard/photo-05.jpg',
+      'assets/images/aupinard/photo-06.jpg',
+      'assets/images/aupinard/photo-07.jpg'
+    ]
+  },
+  {
+    t: 'Dinaa',
+    k: 'Pagaille Festival',
+    year: '2025',
+    place: 'Place des Quinconces - Bordeaux, France',
+    desc: 'Prise de photos du show de Dinaa pendant le Pagaille Festival',
+    img: 'assets/images/dinaa/cover.jpg',
+    gal: [
+      'assets/images/dinaa/photo-01.jpg',
+      'assets/images/dinaa/photo-02.jpg',
+      'assets/images/dinaa/photo-03.jpg',
+      'assets/images/dinaa/cover.jpg',
+      'assets/images/dinaa/photo-04.jpg',
+      'assets/images/dinaa/photo-05.jpg'
+    ]
+  },
+  {
+    t: 'Paysage',
+    gtitle: 'Voyage',
+    k: 'Photographie',
+    year: '2025',
+    place: 'Bordeaux, France',
+    desc: 'Voyagez avec moi en visitant le monde.',
+    archiveOnly: true,
+    img: 'assets/images/paysage/cover.webp',
+    gal: [
+      'assets/images/paysage/2.webp',
+      'assets/images/paysage/3.webp',
+      'assets/images/paysage/cover.webp',
+      'assets/images/paysage/4.webp',
+      'assets/images/paysage/5.webp',
+      'assets/images/paysage/6.webp',
+      'assets/images/paysage/7.webp',
+      'assets/images/paysage/8.webp',
+      'assets/images/paysage/9.webp',
+      'assets/images/paysage/10.webp',
+      'assets/images/paysage/11.webp',
+      'assets/images/paysage/13.webp',
+      'assets/images/paysage/14.webp',
+      'assets/images/paysage/15.webp'
+    ]
+  },
+  {
+    t: 'Nashill',
+    k: 'Concert',
+    year: '2026',
+    place: 'Le pas de lune - Bordeaux, France',
+    desc: "Prise de photos du show de l'artiste bordelais Nashill.",
+    img: 'assets/images/concert/photo-01.jpg',
+    gal: [
+      'assets/images/concert/photo-02.jpg',
+      'assets/images/concert/photo-03.jpg',
+      'assets/images/concert/photo-01.jpg',
+      'assets/images/concert/photo-04.jpg'
+    ]
+  },
+  {
+    t: 'Blurry',
+    k: '33000 Party',
+    year: '2026',
+    place: "Vivres de l'Art - Bordeaux, France",
+    desc: 'Prise de photo pour un café-friperie situé en plein centre de Bordeaux.',
+    img: 'assets/images/blurry/cover.jpg',
+    gal: [
+      'assets/images/blurry/photo-01.jpg',
+      'assets/images/blurry/cover.jpg',
+      'assets/images/blurry/photo-02.jpg',
+      'assets/images/blurry/photo-03.jpg',
+      'assets/images/blurry/photo-04.jpg',
+      'assets/images/blurry/photo-05.jpg',
+      'assets/images/blurry/photo-06.jpg',
+      'assets/images/blurry/photo-07.jpg',
+      'assets/images/blurry/photo-08.jpg',
+      'assets/images/blurry/photo-09.jpg',
+      'assets/images/blurry/photo-10.jpg'
+    ]
+  },
+  {
+    t: 'Le Cafrip',
+    gtitle: 'Derrière le comptoir',
+    k: 'Photographie',
+    year: '2025',
+    place: 'Bordeaux, France',
+    desc: 'Prise de photo pour un café-friperie situé en plein centre de Bordeaux.',
+    img: 'assets/images/cafrip/cover.jpg',
+    gal: [
+      'assets/images/cafrip/photo-01.jpg',
+      'assets/images/cafrip/photo-02.jpg',
+      'assets/images/cafrip/photo-03.jpg',
+      'assets/images/cafrip/photo-04.jpg',
+      'assets/images/cafrip/photo-05.jpg',
+      'assets/images/cafrip/photo-06.jpg',
+      'assets/images/cafrip/photo-07.jpg'
+    ]
+  }
+];
+
+const HOME = S.map((project, i) => (project.archiveOnly ? -1 : i)).filter(i => i >= 0);
+const N = HOME.length;
+const homeIndexOf = projectIndex => HOME.indexOf(projectIndex);
+const num = i => String(i + 1).padStart(2, '0');
+const mod = i => ((i % N) + N) % N;
+
+/* =========================================================
+  ÉTAT GLOBAL
+========================================================= */
+
+let pos = 0;
+let target = 0;
+let cur = -1;
+
+let activeProject = null;
+let activePanelId = '';
+
+let en = false;
+let busy = false;
+let hiddenCard = null;
+
+let lastFrame = 0;
+let velocity = 0;
+let snapTimer = null;
+
+let cardWidth = 0;
+let cardHeight = 0;
+let cardRadius = 0;
+
+/* =========================================================
+  CRÉATION DES CARTES
+========================================================= */
+
+const cards = HOME.map((projectIndex, slot) => {
+  const project = S[projectIndex];
+  const card = document.createElement('button');
+  card.className = 'card';
+  card.dataset.i = slot;
+  card.setAttribute('aria-label', project.t);
+
+  const image = document.createElement('img');
+  image.src = project.img;
+  image.alt = '';
+  image.draggable = false;
+
+  card.append(image);
+  stageEl.append(card);
+  return card;
+});
+
+function measureCards() {
+  cardWidth = cards[0].offsetWidth;
+  cardHeight = cards[0].offsetHeight;
+  cardRadius = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue('--r')
+  ) || 0;
+}
+
+measureCards();
+
+/* =========================================================
+  WEBGL — TUBE CATHODIQUE, DÉSATURATION ET HALO FLOU
+========================================================= */
+
+const SPACING = 1.2;
+
+const CRT = {
+  card: .03,
+  screen: .09,
+  scanlines: .03,
+  vignette: .12,
+  gray: 1
+};
+
+let draw = null;
+let tube = 1;
+let isTextureReady = () => false;
+let closeFlight = null;
+
+const cv = document.createElement('canvas');
+cv.id = 'gl';
+
+const gl = cv.getContext('webgl', {
+  antialias: true,
+  alpha: true,
+  premultipliedAlpha: false
+});
+
+if (gl) {
+  function createShader(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.error('Erreur shader :', gl.getShaderInfoLog(shader));
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  }
+
+  const vertexShader = createShader(
+    gl.VERTEX_SHADER,
+    `
+      attribute vec2 p;
+
+      uniform vec2 view;
+      uniform vec2 size;
+      uniform vec2 c;
+
+      uniform float x;
+      uniform float k;
+      uniform float s;
+      uniform float tube;
+      uniform float bulge;
+      uniform float curve;
+      uniform float bleed;
+
+      varying vec2 uv;
+      varying float nx;
+
+      void main() {
+        vec2 expanded = (p - .5) * (size + vec2(bleed * 2.0));
+        uv = expanded / size + .5;
+
+        /* Bombage de l'image */
+        vec2 q = clamp(expanded / (size * .5), -1.0, 1.0);
+        vec2 B = expanded * (
+          1.0 + tube * bulge * vec2(1.0 - q.y * q.y, .6 * (1.0 - q.x * q.x))
+        );
+
+        vec2 P = B * k + vec2(x, c.y);
+        vec2 n = P / (view * .5);
+        nx = n.x;
+
+        vec2 m = min(n * n, vec2(2.5));
+
+        /* Courbure de l'écran */
+        P.y *= 1.0 - tube * (curve + abs(s) * .08) * m.x;
+        P.x *= 1.0 - tube * curve * (.35 * m.x + .3 * m.y);
+        P.x -= s * sin(p.y * 3.14159) * size.x * .06;
+
+        gl_Position = vec4(P.x / view.x * 2.0, -P.y / view.y * 2.0, 0.0, 1.0);
+      }
+    `
+  );
+
+  const fragmentShader = createShader(
+    gl.FRAGMENT_SHADER,
+    `
+      precision highp float;
+
+      uniform sampler2D t;
+      uniform vec2 size;
+
+      uniform float s;
+      uniform float par;
+      uniform float rad;
+      uniform float aa;
+      uniform float bleed;
+      uniform float tube;
+      uniform float gray;
+      uniform float scan;
+      uniform float vig;
+      uniform float imgRatio;
+
+      varying vec2 uv;
+      varying float nx;
+
+      vec2 coverUv(vec2 u, float imgR, float boxR) {
+        vec2 scale = imgR > boxR
+          ? vec2(boxR / imgR, 1.0)
+          : vec2(1.0, imgR / boxR);
+        return (u - 0.5) * scale + 0.5;
+      }
+
+      void main() {
+        float e = smoothstep(.36, 1.0, abs(nx)) * tube;
+        float amt = clamp(e + abs(s) * .55, 0.0, 1.0);
+
+        /* Formes et arrondis */
+        vec2 p = (uv - .5) * size;
+        vec2 q = abs(p) - (size * .5 - vec2(rad));
+        float dist = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - rad;
+
+        /* Halo flou */
+        float mask = 1.0 - smoothstep(-aa, bleed, dist);
+
+        /* Déformation chromatique */
+        vec2 st = coverUv(uv, imgRatio, size.x / size.y);
+        st.x += par;
+        float dir = nx < 0.0 ? -1.0 : 1.0;
+
+        vec3 col = vec3(0.0);
+        vec3 sum = vec3(0.0);
+
+        for (int i = 0; i < 12; i++) {
+          float f = float(i) / 11.0;
+          vec3 w = max(vec3(0.0), 1.0 - abs(vec3(f) - vec3(.15, .5, .85)) * 2.2) + .08;
+          col += texture2D(t, st + vec2((f - .5) * amt * .13 * dir, 0.0), amt * 2.2).rgb * w;
+          sum += w;
+        }
+
+        vec3 color = col / sum;
+
+        /* Désaturation hors centre */
+        float lum = dot(color, vec3(.299, .587, .114));
+        color = mix(color, vec3(lum) * .75, gray);
+
+        /* Lignes de balayage */
+        float line = .5 + .5 * cos(uv.y * size.y * 6.28318 / 4.0);
+        color *= 1.0 + tube * scan * (line - .4);
+
+        /* Vignettage du tube */
+        vec2 v = uv * 2.0 - 1.0;
+        color *= 1.0 - tube * vig * min(dot(v * v, v * v), 1.5);
+
+        gl_FragColor = vec4(color, mask);
+      }
+    `
+  );
+
+  if (vertexShader && fragmentShader) {
+    const program = gl.createProgram();
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error('Erreur programme WebGL :', gl.getProgramInfoLog(program));
+    } else {
+      gl.useProgram(program);
+
+      /* Maillage */
+      const GRID = 32;
+      const vertices = [];
+
+      for (let i = 0; i < GRID; i++) {
+        for (let j = 0; j < GRID; j++) {
+          const a = i / GRID;
+          const b = j / GRID;
+          const c = (i + 1) / GRID;
+          const d = (j + 1) / GRID;
+          vertices.push(a, b, c, b, a, d, a, d, c, b, c, d);
+        }
+      }
+
+      const vertexBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+
+      const positionAttribute = gl.getAttribLocation(program, 'p');
+      gl.enableVertexAttribArray(positionAttribute);
+      gl.vertexAttribPointer(positionAttribute, 2, gl.FLOAT, false, 0, 0);
+
+      const U = {};
+      [
+        'view', 'size', 'c', 'x', 'k', 's', 'par', 'rad',
+        'aa', 'bleed', 'tube', 'bulge', 'curve', 'gray', 'scan', 'vig', 'imgRatio'
+      ].forEach(name => {
+        U[name] = gl.getUniformLocation(program, name);
+      });
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+
+      /* Textures des projets */
+      const textures = HOME.map(projectIndex => {
+        const project = S[projectIndex];
+        const texture = gl.createTexture();
+        const image = new Image();
+
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        texture.ready = false;
+
+        image.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1024;
+          canvas.height = 1024;
+          const context = canvas.getContext('2d');
+
+          const iw = image.naturalWidth;
+          const ih = image.naturalHeight;
+          texture.ratio = iw / ih;
+
+          context.drawImage(image, 0, 0, 1024, 1024);
+
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+          gl.generateMipmap(gl.TEXTURE_2D);
+
+          texture.ready = true;
+        };
+
+        image.onerror = () => {
+          console.warn('Image WebGL introuvable :', project.img);
+        };
+
+        image.src = project.img;
+        return texture;
+      });
+
+      isTextureReady = i => !!textures[i]?.ready;
+
+      stageEl.prepend(cv);
+      document.body.classList.add('gl');
+
+      const vertexCount = vertices.length / 2;
+
+      draw = (speed, now = performance.now()) => {
+        if (!cardWidth || !cardHeight) return;
+
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const canvasWidth = Math.round(W * dpr);
+        const canvasHeight = Math.round(H * dpr);
+
+        if (cv.width !== canvasWidth || cv.height !== canvasHeight) {
+          cv.width = canvasWidth;
+          cv.height = canvasHeight;
+        }
+
+        gl.viewport(0, 0, cv.width, cv.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        const bend = Math.max(-1, Math.min(1, speed * 11));
+        const antialias = 0.5 / dpr;
+
+        if (hiddenCard === null) {
+          tube += (1 - tube) * (calm ? 1 : .08);
+        }
+
+        /* Uniforms constants pour cette frame */
+        gl.uniform2f(U.view, W, H);
+        gl.uniform2f(U.size, cardWidth, cardHeight);
+        gl.uniform2f(U.c, 0, -H * .03);
+        gl.uniform1f(U.k, 1);
+        gl.uniform1f(U.s, bend);
+        gl.uniform1f(U.rad, cardRadius);
+        gl.uniform1f(U.aa, antialias);
+        gl.uniform1f(U.tube, tube);
+        gl.uniform1f(U.bulge, CRT.card);
+        gl.uniform1f(U.curve, CRT.screen);
+        gl.uniform1f(U.scan, CRT.scanlines);
+        gl.uniform1f(U.vig, CRT.vignette);
+
+        const orderedCards = HOME.map((_, slot) => ({
+          index: slot,
+          distance: mod(slot - pos + N / 2) - N / 2
+        })).sort((a, b) => Math.abs(b.distance) - Math.abs(a.distance));
+
+        orderedCards.forEach(({ index, distance }) => {
+          if (Math.abs(distance) > 2) return;
+          if (!textures[index].ready) return;
+          if (index === hiddenCard) return;
+
+          const side = Math.min(Math.abs(distance), 1);
+
+          gl.bindTexture(gl.TEXTURE_2D, textures[index]);
+          gl.uniform1f(U.x, distance * cardWidth * SPACING);
+          gl.uniform1f(U.par, distance * .04);
+          gl.uniform1f(U.bleed, 2 + 13 * side);
+          gl.uniform1f(U.gray, side * CRT.gray);
+          gl.uniform1f(U.imgRatio, textures[index].ratio || 1);
+
+          gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
+        });
+
+        if (closeFlight && textures[closeFlight.index].ready) {
+          const raw = Math.max(0, Math.min(1, (now - closeFlight.start) / closeFlight.duration));
+          const t = 1 - Math.pow(1 - raw, 4);
+          const f = closeFlight.from;
+
+          const w = f.width + (cardWidth - f.width) * t;
+          const h = f.height + (cardHeight - f.height) * t;
+          const cx = (f.left + f.width * .5) + (W * .5 - (f.left + f.width * .5)) * t;
+          const cy = (f.top + f.height * .5) + (H * .47 - (f.top + f.height * .5)) * t;
+
+          gl.bindTexture(gl.TEXTURE_2D, textures[closeFlight.index]);
+          gl.uniform2f(U.size, w, h);
+          gl.uniform2f(U.c, 0, cy - H * .5);
+          gl.uniform1f(U.x, cx - W * .5);
+          gl.uniform1f(U.rad, cardRadius * t);
+          gl.uniform1f(U.bleed, 2 * t);
+          gl.uniform1f(U.tube, t);
+          gl.uniform1f(U.par, 0);
+          gl.uniform1f(U.gray, 0);
+          gl.uniform1f(U.s, 0);
+          gl.uniform1f(U.imgRatio, textures[closeFlight.index].ratio || 1);
+
+          gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
+
+          if (raw >= 1) {
+            const done = closeFlight.done;
+            closeFlight = null;
+            done();
+          }
+        }
+      };
+    }
+  }
+} else {
+  console.warn('WebGL indisponible : affichage classique des images.');
+}
+
+/* =========================================================
+  APERÇU ARCHIVES — ÉTAT
+========================================================= */
+
+const preview = document.createElement('div');
+preview.className = 'archive-preview';
+
+const previewImg = document.createElement('img');
+preview.append(previewImg);
+document.body.append(preview);
+
+let mouseX = 0;
+let mouseY = 0;
+let previewX = 0;
+let previewY = 0;
+
+/* =========================================================
+   BOUCLE D'ANIMATION PRINCIPALE
+========================================================= */
+
+function frame(now = 0) {
+  const dt = Math.min(now - lastFrame || 16.7, 50) / 16.7;
+  lastFrame = now;
+
+  if (!document.hidden) {
+    const showStage = activePanelId === '' || hiddenCard !== null;
+
+    if (showStage) {
+      const ease = calm ? 1 : 1 - Math.pow(.925, dt);
+      const step = (target - pos) * ease;
+      pos += step;
+      velocity += (step / dt - velocity) * (1 - Math.pow(.85, dt));
+
+      const speed = calm || busy ? 0 : velocity;
+
+      cards.forEach((card, i) => {
+        const distance = mod(i - pos + N / 2) - N / 2;
+        const absDistance = Math.abs(distance);
+
+        card.style.transform = `translateX(${distance * cardWidth * SPACING}px)`;
+        card.style.opacity = absDistance > 2 ? 0 : 1;
+        card.style.zIndex = 10 - Math.round(absDistance);
+
+        if (!draw) {
+          const blur = Math.round(Math.min(Math.max(absDistance - .15, 0), 1.5) * 8) / 2;
+          const gray = Math.round(Math.min(absDistance, 1) * CRT.gray * 20) / 20;
+          const filter = `blur(${blur}px) grayscale(${gray})`;
+          if (card.style.filter !== filter) card.style.filter = filter;
+
+          card.firstChild.style.transform =
+            `translateX(${distance * -9}%) scale(${1 + Math.min(Math.abs(speed), .2)})`;
+        }
+      });
+
+      if (draw) draw(speed, now);
+
+      const current = mod(Math.round(pos));
+      if (current !== cur) {
+        cur = current;
+        updateLabel();
+      }
+    }
+
+    if (activePanelId === 'serie') {
+      smoothScroll(dt);
+    }
+
+    if (preview.classList.contains('visible')) {
+      previewX += (mouseX - previewX) * .16;
+      previewY += (mouseY - previewY) * .16;
+      preview.style.left = `${previewX}px`;
+      preview.style.top = `${previewY}px`;
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function updateLabel() {
+  const project = S[HOME[cur]];
+  nameEl.innerHTML = `<span>${project.t} — ${project.k}</span>`;
+  countEl.textContent = `${num(cur)} / ${num(N - 1)}`;
+}
+
+function settle(direction = 0) {
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(() => {
+    target = Math.round(target + direction * .3);
+  }, 140);
+}
+
+/* =========================================================
+   DÉFILEMENT DANS UNE SÉRIE
+========================================================= */
+
+let scrollGoal = 0;
+let scrollPosition = 0;
+
+serieEl.addEventListener('wheel', e => {
+  if (calm || e.ctrlKey) return;
+  e.preventDefault();
+
+  const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  scrollGoal = Math.max(
+    0,
+    Math.min(
+      serieEl.scrollHeight - serieEl.clientHeight,
+      scrollGoal + delta * (e.deltaMode ? 30 : 1)
+    )
+  );
+}, { passive: false });
+
+function smoothScroll(dt) {
+  if (Math.abs(serieEl.scrollTop - scrollPosition) > 2) {
+    scrollGoal = serieEl.scrollTop;
+    scrollPosition = serieEl.scrollTop;
+  }
+
+  if (Math.abs(scrollGoal - scrollPosition) > .5) {
+    scrollPosition += (scrollGoal - scrollPosition) * (1 - Math.pow(.9, dt));
+    serieEl.scrollTop = scrollPosition;
+  }
+
+  updateSlider();
+
+  if (!busy && !calm) {
+    himgEl.style.transform =
+      `translateY(${Math.min(serieEl.scrollTop, window.innerHeight) * .35}px)`;
+  }
+}
+
+/* =========================================================
+   GALERIE HORIZONTALE ÉPINGLÉE
+========================================================= */
+
+function sliderDistance() {
+  return Math.max(0, galEl.offsetWidth - galEl.parentElement.clientWidth);
+}
+
+function updateSlider() {
+  if (activePanelId !== 'serie') return;
+
+  const distance = sliderDistance();
+  const height = `${serieEl.clientHeight + distance}px`;
+
+  if (sliderEl.style.height !== height) {
+    sliderEl.style.height = height;
+  }
+
+  const x = Math.max(0, Math.min(distance, serieEl.scrollTop - sliderEl.offsetTop));
+  galEl.style.transform = `translate3d(${-x}px, 0, 0)`;
+
+  sprevEl.disabled = x < 2;
+  snextEl.disabled = x > distance - 2;
+}
+
+function slideStarts() {
+  const images = [...galEl.children];
+  if (!images.length) return [];
+  const firstLeft = images[0].offsetLeft;
+  return images.map(image => image.offsetLeft - firstLeft);
+}
+
+function scrollToX(x) {
+  const top = sliderEl.offsetTop + Math.max(0, Math.min(sliderDistance(), x));
+  scrollPosition = serieEl.scrollTop;
+  scrollGoal = top;
+  if (calm) serieEl.scrollTop = top;
+}
+
+function goToSlide(index) {
+  scrollToX(slideStarts()[index] ?? 0);
+}
+
+function moveSlide(direction) {
+  const x = serieEl.scrollTop - sliderEl.offsetTop;
+  const starts = slideStarts();
+  if (!starts.length) return;
+
+  scrollToX(
+    direction > 0
+      ? starts.find(start => start > x + 5) ?? sliderDistance()
+      : starts.filter(start => start < x - 5).pop() ?? 0
+  );
+}
+
+sprevEl.onclick = () => moveSlide(-1);
+snextEl.onclick = () => moveSlide(1);
+
+/* =========================================================
+   INTERACTIONS DU CARROUSEL ET POINTEUR GLOBAL
+========================================================= */
+
+stageEl.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (busy) return;
+
+  const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY)
+    * (e.deltaMode ? 30 : 1);
+
+  target += Math.max(-90, Math.min(90, delta)) / 420;
+  settle(Math.sign(delta));
+}, { passive: false });
+
+let startX = null;
+let startTarget = 0;
+let moved = 0;
+
+let pointerX = 0;
+let pointerY = 0;
+
+stageEl.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || busy) return;
+  startX = e.clientX;
+  startTarget = target;
+  moved = 0;
+});
+
+addEventListener('pointermove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  pointerX = e.clientX / innerWidth - .5;
+  pointerY = e.clientY / innerHeight - .5;
+
+  if (startX === null) return;
+  moved = Math.max(moved, Math.abs(e.clientX - startX));
+  target = startTarget - (e.clientX - startX) / (cardWidth * .8);
+});
+
+addEventListener('pointerup', () => {
+  if (startX === null) return;
+  startX = null;
+  settle();
+});
+
+addEventListener('pointercancel', () => {
+  startX = null;
+});
+
+stageEl.addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (!card || busy) return;
+  if (moved > 6 && e.detail) return;
+
+  const slot = Number(card.dataset.i);
+  const distance = mod(slot - pos + N / 2) - N / 2;
+
+  if (Math.abs(distance) > .4) {
+    target = Math.round(pos + distance);
+    return;
+  }
+
+  show(HOME[slot], card);
+});
+
+/* =========================================================
+   CONTENU DES SÉRIES
+========================================================= */
+
+function fitTitle() {
+  titleEl.style.fontSize = '';
+  if (titleEl.scrollWidth > titleEl.clientWidth) {
+    const size = parseFloat(getComputedStyle(titleEl).fontSize);
+    titleEl.style.fontSize = `${size * titleEl.clientWidth / titleEl.scrollWidth * .98}px`;
+  }
+}
+
+addEventListener('resize', () => {
+  measureCards();
+  fitTitle();
+  updateSlider();
+});
+
+document.fonts.ready.then(fitTitle);
+
+function fill(index) {
+  const project = S[index];
+  activeProject = index;
+
+  himgEl.src = project.img;
+  himgEl.alt = project.t;
+
+  titleEl.textContent = project.t;
+  fitTitle();
+  kindEl.textContent = project.k;
+  yearEl.textContent = project.year;
+  placeEl.textContent = project.place;
+  descEl.textContent = project.desc;
+  gtitleEl.textContent = project.gtitle ?? project.t;
+
+  galEl.innerHTML = '';
+  galEl.style.transform = '';
+
+  const fragment = document.createDocumentFragment();
+
+  project.gal.forEach((photo, i) => {
+    const image = new Image();
+    image.alt = `${project.t} - Photo ${i + 1}`;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.src = photo;
+
+    image.onload = () => {
+      image.classList.toggle('wide', image.naturalWidth > image.naturalHeight);
+      updateSlider();
+    };
+
+    image.tabIndex = 0;
+    image.draggable = false;
+
+    image.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        image.click();
+      }
+    });
+
+    image.addEventListener('focus', () => {
+      if (document.body.classList.contains('kb')) goToSlide(i);
+    });
+
+    fragment.append(image);
+  });
+
+  galEl.append(fragment);
+
+  scrollGoal = 0;
+  scrollPosition = 0;
+  serieEl.scrollTop = 0;
+  updateSlider();
+}
+
+/* =========================================================
+   TRANSITIONS ENTRE CARTES ET SÉRIES
+========================================================= */
+
+function fly(src, from, to, done, reverse = false) {
+  const img = new Image();
+  img.src = src;
+
+  const heroClip = himgEl.parentElement;
+  const cardClip = cards[homeIndexOf(activeProject)] ?? cards[0];
+  const fromRadius = getComputedStyle(reverse ? heroClip : cardClip).borderRadius;
+  const toRadius = getComputedStyle(reverse ? cardClip : heroClip).borderRadius;
+
+  Object.assign(img.style, {
+    position: 'fixed',
+    left: `${from.left}px`,
+    top: `${from.top}px`,
+    width: `${from.width}px`,
+    height: `${from.height}px`,
+    objectFit: 'cover',
+    objectPosition: 'center',
+    borderRadius: fromRadius,
+    zIndex: '999999',
+    pointerEvents: 'none',
+    willChange: 'left, top, width, height, border-radius'
+  });
+
+  document.body.appendChild(img);
+
+  const animation = img.animate(
+    [
+      {
+        left: `${from.left}px`,
+        top: `${from.top}px`,
+        width: `${from.width}px`,
+        height: `${from.height}px`,
+        borderRadius: fromRadius
+      },
+      {
+        left: `${to.left}px`,
+        top: `${to.top}px`,
+        width: `${to.width}px`,
+        height: `${to.height}px`,
+        borderRadius: toRadius
+      }
+    ],
+    {
+      duration: calm ? 0 : reverse ? 850 : 900,
+      easing: 'cubic-bezier(.22, 1, .36, 1)',
+      fill: 'forwards'
+    }
+  );
+
+  let finished = false;
+  const complete = () => {
+    if (finished) return;
+    finished = true;
+
+    if (reverse) {
+      done?.(() => img.remove(), img);
+    } else {
+      img.remove();
+      done?.();
+    }
+  };
+
+  animation.onfinish = complete;
+  animation.oncancel = complete;
+}
+
+function show(index, card) {
+  if (busy) return;
+  busy = true;
+
+  const from = card.getBoundingClientRect();
+  serieEl.classList.remove('opened');
+  fill(index);
+  panel('serie');
+
+  himgEl.style.opacity = '0';
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      himgEl.style.transform = 'none';
+      const to = himgEl.getBoundingClientRect();
+
+      fly(S[index].img, from, to, () => {
+        himgEl.style.opacity = '1';
+        serieEl.classList.add('opened');
+        busy = false;
+      });
+    });
+  });
+}
+
+function close(fallbackPanel = '') {
+  if (busy || activeProject === null) return;
+  busy = true;
+
+  const index = activeProject;
+  const slot = homeIndexOf(index);
+
+  if (slot === -1) {
+    serieEl.classList.remove('opened');
+    himgEl.style.opacity = '';
+    himgEl.style.transform = '';
+    activeProject = null;
+    busy = false;
+    panel(fallbackPanel);
+    return;
+  }
+
+  const card = cards[slot];
+  const heroRect = himgEl.parentElement.getBoundingClientRect();
+  const heroVisible = heroRect.bottom > 0 && heroRect.top < window.innerHeight;
+  const from = heroVisible
+    ? heroRect
+    : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+
+  hiddenCard = slot;
+  card.style.visibility = 'hidden';
+  tube = 1;
+  pos = target = slot;
+  velocity = 0;
+
+  if (draw && isTextureReady(slot) && !calm) {
+    serieEl.classList.remove('opened');
+    serieEl.classList.add('instant');
+    panel('');
+    requestAnimationFrame(() => serieEl.classList.remove('instant'));
+
+    closeFlight = {
+      index: slot,
+      from,
+      start: performance.now(),
+      duration: 850,
+      done: () => {
+        card.style.visibility = '';
+        hiddenCard = null;
+        himgEl.style.opacity = '';
+        himgEl.style.transform = '';
+        activeProject = null;
+        busy = false;
+      }
+    };
+    return;
+  }
+
+  serieEl.classList.remove('opened');
+  panel('');
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const to = card.getBoundingClientRect();
+
+      fly(
+        S[index].img,
+        from,
+        to,
+        (removeOverlay, overlay) => {
+          card.style.visibility = '';
+          hiddenCard = null;
+
+          const finishClose = () => {
+            removeOverlay();
+            himgEl.style.opacity = '';
+            himgEl.style.transform = '';
+            activeProject = null;
+            busy = false;
+          };
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (calm || !overlay) {
+                finishClose();
+                return;
+              }
+
+              const fade = overlay.animate(
+                [{ opacity: 1 }, { opacity: 0 }],
+                { duration: 180, easing: 'ease-out', fill: 'forwards' }
+              );
+
+              let done = false;
+              const cleanup = () => {
+                if (done) return;
+                done = true;
+                finishClose();
+              };
+
+              fade.onfinish = cleanup;
+              fade.oncancel = cleanup;
+            });
+          });
+        },
+        true
+      );
+    });
+  });
+}
+
+$('back').onclick = () => close(homeIndexOf(activeProject) === -1 ? 'archives' : '');
+
+/* =========================================================
+   GESTION DES PANNEAUX
+========================================================= */
+
+function panel(id) {
+  activePanelId = id || '';
+
+  panels.forEach(element => {
+    element.classList.toggle('on', element.id === activePanelId);
+  });
+
+  if (activePanelId !== 'serie' && !busy) {
+    serieEl.classList.remove('opened');
+    activeProject = null;
+  }
+
+  if (activePanelId) {
+    $(activePanelId).scrollTop = 0;
+    if (activePanelId === 'serie') {
+      scrollGoal = 0;
+      scrollPosition = 0;
+      updateSlider();
+    }
+  }
+
+  btnEl.textContent = activePanelId === 'menu'
+    ? (en ? 'Close' : 'Fermer')
+    : 'Menu';
+
+  if (dust) {
+    dust.classList.toggle('front', !!activePanelId && activePanelId !== 'serie');
+    dust.classList.toggle('off', activePanelId === 'serie');
+  }
+}
+
+/* =========================================================
+   PROJET SUIVANT
+========================================================= */
+
+$('next').onclick = async () => {
+  if (busy || activeProject === null) return;
+  busy = true;
+
+  const slot = homeIndexOf(activeProject);
+  const nextIndex = slot >= 0
+    ? HOME[mod(slot + 1)]
+    : (activeProject + 1) % S.length;
+  const nextSlot = homeIndexOf(nextIndex);
+  let heroAnim = null;
+
+  try {
+    if (!calm) {
+      heroAnim = himgEl.animate(
+        [
+          { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' },
+          { opacity: 0, filter: 'blur(12px)', transform: 'scale(1.025)' }
+        ],
+        {
+          duration: 450,
+          easing: 'cubic-bezier(.4, 0, .8, .2)',
+          fill: 'forwards'
+        }
+      );
+      await heroAnim.finished;
+      himgEl.style.opacity = '0';
+      heroAnim.cancel();
+    }
+
+    serieEl.classList.remove('opened');
+    fill(nextIndex);
+    if (nextSlot >= 0) pos = target = nextSlot;
+    panel('serie');
+    void serieEl.offsetWidth;
+
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
+    if (!calm) {
+      heroAnim = himgEl.animate(
+        [
+          { opacity: 0, filter: 'blur(12px)', transform: 'scale(1.025)' },
+          { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }
+        ],
+        {
+          duration: 750,
+          easing: 'cubic-bezier(.16, 1, .3, 1)'
+        }
+      );
+      himgEl.style.opacity = '1';
+      await heroAnim.finished;
+      heroAnim.cancel();
+    }
+  } catch (error) {
+    console.warn('Transition interrompue :', error);
+  } finally {
+    if (heroAnim) heroAnim.cancel();
+    himgEl.style.opacity = '';
+    himgEl.style.filter = '';
+    himgEl.style.transform = '';
+    if (activePanelId === 'serie') {
+      serieEl.classList.add('opened');
+    }
+    busy = false;
+  }
+};
+
+/* =========================================================
+   MENU ET NAVIGATION
+========================================================= */
+
+function list() {
+  listEl.innerHTML = S.map((project, index) => `
+    <button class="row" data-s="${index}">
+      <span>${num(index)} ${project.t}</span>
+      <span>${project.k}</span>
+    </button>
+  `).join('');
+}
+
+listEl.addEventListener('click', e => {
+  const button = e.target.closest('[data-s]');
+  if (!button || busy) return;
+
+  const index = Number(button.dataset.s);
+  const slot = homeIndexOf(index);
+  if (slot >= 0) pos = target = slot;
+
+  serieEl.classList.remove('opened');
+  fill(index);
+  panel('serie');
+  void serieEl.offsetWidth;
+
+  requestAnimationFrame(() => {
+    serieEl.classList.add('opened');
+  });
+});
+
+btnEl.onclick = () => {
+  panel(menuEl.classList.contains('on') ? '' : 'menu');
+};
+
+$('ct').onclick = () => panel('contact');
+
+$('logo').onclick = e => {
+  e.preventDefault();
+  if (activeProject !== null && activePanelId === 'serie') {
+    close('');
+  } else {
+    panel('');
+  }
+};
+
+document.querySelectorAll('[data-go]').forEach(button => {
+  button.onclick = () => panel(button.dataset.go);
+});
+
+function hint() {
+  hintEl.textContent = en
+    ? 'Scroll or drag, then click'
+    : 'Molette ou glisser, puis cliquer';
+}
+
+/* =========================================================
+   RACCOURCIS CLAVIER
+========================================================= */
+
+addEventListener('keydown', e => {
+  if (lbEl.open) {
+    if (e.key === 'ArrowRight') view(at + 1, 1);
+    if (e.key === 'ArrowLeft') view(at - 1, -1);
+    return;
+  }
+
+  if (e.key === 'Escape' && activeProject !== null && activePanelId === 'serie' && !busy) {
+    close(homeIndexOf(activeProject) === -1 ? 'archives' : '');
+    return;
+  }
+
+  if (!activePanelId && !busy) {
+    if (e.key === 'ArrowRight') target = Math.round(target) + 1;
+    if (e.key === 'ArrowLeft') target = Math.round(target) - 1;
+  }
+});
+
+/* =========================================================
+   VISIONNEUSE DE LA GALERIE
+========================================================= */
+
+let at = 0;
+let touchStartX = null;
+
+const photos = () => [...galEl.children];
+
+function view(index, direction = 0) {
+  const all = photos();
+  if (!all.length) return;
+
+  at = (index + all.length) % all.length;
+
+  lbimgEl.src = all[at].src;
+  lbimgEl.alt = all[at].alt;
+  lbnEl.textContent = `${num(at)} / ${num(all.length - 1)}`;
+
+  if (!calm) {
+    lbimgEl.animate(
+      [
+        {
+          opacity: 0,
+          transform: `translateX(${direction * 60}px) scale(${direction ? 1 : .94})`
+        },
+        {
+          opacity: 1,
+          transform: 'none'
+        }
+      ],
+      {
+        duration: 450,
+        easing: 'cubic-bezier(.16, 1, .3, 1)'
+      }
+    );
+  }
+}
+
+galEl.onclick = e => {
+  const index = photos().indexOf(e.target);
+  if (index < 0) return;
+  lbEl.showModal();
+  view(index);
+};
+
+$('lbp').onclick = () => view(at - 1, -1);
+$('lbf').onclick = () => view(at + 1, 1);
+$('lbx').onclick = () => lbEl.close();
+
+lbEl.onpointerdown = e => {
+  touchStartX = e.target.closest('button') ? null : e.clientX;
+};
+
+lbEl.onpointerup = e => {
+  if (touchStartX === null) return;
+  const delta = e.clientX - touchStartX;
+  touchStartX = null;
+
+  if (Math.abs(delta) > 50) {
+    const direction = delta < 0 ? 1 : -1;
+    view(at + direction, direction);
+  } else if (e.target === lbEl) {
+    lbEl.close();
+  }
+};
+
+lbimgEl.draggable = false;
+lbEl.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+
+/* =========================================================
+  ACCESSIBILITÉ
+========================================================= */
+
+addEventListener('keydown', e => {
+  if (e.key === 'Tab') document.body.classList.add('kb');
+});
+
+addEventListener('pointerdown', () => {
+  document.body.classList.remove('kb');
+});
+
+/* =========================================================
+  ARCHIVES — SURVOL
+========================================================= */
+
+const syncPreviewOrientation = () => {
+  if (previewImg.naturalWidth) {
+    preview.classList.toggle('wide', previewImg.naturalWidth > previewImg.naturalHeight);
+  }
+};
+
+previewImg.onload = syncPreviewOrientation;
+
+listEl.addEventListener('pointerover', e => {
+  const row = e.target.closest('[data-s]');
+  if (!row) return;
+  previewImg.src = S[Number(row.dataset.s)].img;
+  syncPreviewOrientation();
+  preview.classList.add('visible');
+});
+
+listEl.addEventListener('pointerleave', () => {
+  preview.classList.remove('visible');
+});
+
+/* =========================================================
+   GRAIN ARGENTIQUE (pool de 4 trames pré-générées)
+========================================================= */
+
+const DUST = {
+  density: .045,
+  darkDensity: .012,
+  intensity: .48,
+  refresh: 160,
+  scale: .75,
+  frames: 4
+};
+
+const dust = document.createElement('canvas');
+dust.id = 'dust';
+dust.setAttribute('aria-hidden', 'true');
+document.body.append(dust);
+
+const dustContext = dust.getContext('2d', { alpha: true });
+
+let grainPool = [];
+let grainIndex = 0;
+let grainTime = 0;
+let tiltX = 0;
+let tiltY = 0;
+
+function createGrainFrame(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(width, height);
+  const data = image.data;
+  const total = width * height;
+
+  for (let i = 0; i < total; i++) {
+    const p = i * 4;
+    const random = Math.random();
+
+    if (random < DUST.density) {
+      const brightness = Math.random() > .82 ? 255 : 190 + Math.random() * 65;
+      data[p] = brightness;
+      data[p + 1] = brightness;
+      data[p + 2] = brightness;
+      data[p + 3] = Math.random() * 150 * DUST.intensity + 20;
+    } else if (random < DUST.density + DUST.darkDensity) {
+      data[p] = 0;
+      data[p + 1] = 0;
+      data[p + 2] = 0;
+      data[p + 3] = Math.random() * 45;
+    }
+  }
+
+  ctx.putImageData(image, 0, 0);
+
+  const largeGrains = Math.floor(total / 45000);
+  for (let i = 0; i < largeGrains; i++) {
+    const x = Math.random() * width;
+    const y = Math.random() * height;
+    const size = Math.random() < .85 ? 1 : 2 + Math.random() * 2;
+    ctx.fillStyle = `rgba(255,255,255,${.08 + Math.random() * .42})`;
+    ctx.fillRect(x, y, size, size);
+  }
+
+  return canvas;
+}
+
+function buildGrainPool(width, height) {
+  const gw = Math.max(1, Math.ceil(width * DUST.scale));
+  const gh = Math.max(1, Math.ceil(height * DUST.scale));
+  grainPool = Array.from({ length: DUST.frames }, () => createGrainFrame(gw, gh));
+  grainIndex = 0;
+}
+
+function drawDust(now = 0) {
+  if (!document.hidden && activePanelId !== 'serie') {
+    const width = innerWidth;
+    const height = innerHeight;
+
+    if (dust.width !== width || dust.height !== height || !grainPool.length) {
+      dust.width = width;
+      dust.height = height;
+      buildGrainPool(width, height);
+    }
+
+    if (now - grainTime > DUST.refresh) {
+      grainIndex = (grainIndex + 1) % grainPool.length;
+      grainTime = now;
+    }
+
+    tiltX += (pointerX - tiltX) * .025;
+    tiltY += (pointerY - tiltY) * .025;
+
+    dustContext.clearRect(0, 0, width, height);
+    dustContext.globalAlpha = DUST.intensity;
+    dustContext.drawImage(
+      grainPool[grainIndex],
+      -tiltX * 8,
+      -tiltY * 8,
+      width + 16,
+      height + 16
+    );
+    dustContext.globalAlpha = 1;
+  }
+
+  requestAnimationFrame(drawDust);
+}
+
+/* =========================================================
+   INITIALISATION
+========================================================= */
+
+list();
+hint();
+frame();
+drawDust();
