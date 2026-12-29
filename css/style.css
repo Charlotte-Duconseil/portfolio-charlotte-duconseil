@@ -547,9 +547,11 @@ header > :last-child {
   transition: padding 0.25s, color 0.25s;
 }
 
-.row:hover {
-  padding-left: 16px;
-  color: var(--acc);
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    padding-left: 16px;
+    color: var(--acc);
+  }
 }
 
 /* Aperçu d'image qui suit le curseur dans Archives */
@@ -750,9 +752,39 @@ header > :last-child {
     grid-column: 1 / -1;
   }
 
+  .slider-pin {
+    position: static;
+    height: auto;
+    padding-top: 0;
+    gap: 20px;
+    --slide-w: 76vw;
+  }
+
+  .slider-view {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .slider-view::-webkit-scrollbar {
+    display: none;
+  }
+
   .gal {
     gap: 12px;
     padding: 0 16px;
+    will-change: auto;
+  }
+
+  .gal img {
+    scroll-snap-align: start;
+    scroll-margin-left: 16px;
+  }
+
+  .gal img.wide {
+    max-width: 86vw;
   }
 
   .slider-head {

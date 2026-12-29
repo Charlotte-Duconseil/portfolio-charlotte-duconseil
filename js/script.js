@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobileMq = window.matchMedia('(max-width: 700px)');
 
 /* =========================================================
   VÉRIFICATION DES ÉLÉMENTS HTML
@@ -30,6 +31,7 @@ const placeEl = $('place');
 const descEl = $('desc');
 const gtitleEl = $('gtitle');
 const galEl = $('gal');
+const sliderViewEl = galEl.parentElement;
 const sliderEl = $('slider');
 const sprevEl = $('sprev');
 const snextEl = $('snext');
@@ -754,13 +756,23 @@ function smoothScroll(dt) {
 ========================================================= */
 
 function sliderDistance() {
-  return Math.max(0, galEl.offsetWidth - galEl.parentElement.clientWidth);
+  return Math.max(0, galEl.offsetWidth - sliderViewEl.clientWidth);
 }
 
 function updateSlider() {
   if (activePanelId !== 'serie') return;
 
   const distance = sliderDistance();
+
+  if (mobileMq.matches) {
+    sliderEl.style.height = '';
+    galEl.style.transform = '';
+    const x = sliderViewEl.scrollLeft;
+    sprevEl.disabled = x < 2;
+    snextEl.disabled = x > distance - 2;
+    return;
+  }
+
   const height = `${serieEl.clientHeight + distance}px`;
 
   if (sliderEl.style.height !== height) {
@@ -774,6 +786,8 @@ function updateSlider() {
   snextEl.disabled = x > distance - 2;
 }
 
+sliderViewEl.addEventListener('scroll', updateSlider, { passive: true });
+
 function slideStarts() {
   const images = [...galEl.children];
   if (!images.length) return [];
@@ -782,7 +796,13 @@ function slideStarts() {
 }
 
 function scrollToX(x) {
-  const top = sliderEl.offsetTop + Math.max(0, Math.min(sliderDistance(), x));
+  const clamped = Math.max(0, Math.min(sliderDistance(), x));
+  if (mobileMq.matches) {
+    sliderViewEl.scrollTo({ left: clamped, behavior: calm ? 'auto' : 'smooth' });
+    return;
+  }
+
+  const top = sliderEl.offsetTop + clamped;
   scrollPosition = serieEl.scrollTop;
   scrollGoal = top;
   wheelScrolling = true;
@@ -797,7 +817,9 @@ function goToSlide(index) {
 }
 
 function moveSlide(direction) {
-  const x = serieEl.scrollTop - sliderEl.offsetTop;
+  const x = mobileMq.matches
+    ? sliderViewEl.scrollLeft
+    : serieEl.scrollTop - sliderEl.offsetTop;
   const starts = slideStarts();
   if (!starts.length) return;
 
@@ -973,6 +995,7 @@ function fill(index) {
   scrollGoal = 0;
   scrollPosition = 0;
   serieEl.scrollTop = 0;
+  sliderViewEl.scrollLeft = 0;
   updateSlider();
 }
 
@@ -1457,6 +1480,7 @@ const syncPreviewOrientation = () => {
 previewImg.onload = syncPreviewOrientation;
 
 listEl.addEventListener('pointerover', e => {
+  if (e.pointerType === 'touch' || mobileMq.matches) return;
   const row = e.target.closest('[data-s]');
   if (!row) return;
   previewImg.src = S[Number(row.dataset.s)].img;
