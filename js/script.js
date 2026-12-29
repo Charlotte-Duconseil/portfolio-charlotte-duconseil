@@ -705,11 +705,17 @@ function settle(direction = 0) {
 
 let scrollGoal = 0;
 let scrollPosition = 0;
+let wheelScrolling = false;
+
+serieEl.addEventListener('touchstart', () => {
+  wheelScrolling = false;
+}, { passive: true });
 
 serieEl.addEventListener('wheel', e => {
   if (calm || e.ctrlKey) return;
   e.preventDefault();
 
+  wheelScrolling = true;
   const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
   scrollGoal = Math.max(
     0,
@@ -721,14 +727,18 @@ serieEl.addEventListener('wheel', e => {
 }, { passive: false });
 
 function smoothScroll(dt) {
-  if (Math.abs(serieEl.scrollTop - scrollPosition) > 2) {
-    scrollGoal = serieEl.scrollTop;
-    scrollPosition = serieEl.scrollTop;
-  }
+  if (wheelScrolling) {
+    if (Math.abs(serieEl.scrollTop - scrollPosition) > 2) {
+      scrollGoal = serieEl.scrollTop;
+      scrollPosition = serieEl.scrollTop;
+    }
 
-  if (Math.abs(scrollGoal - scrollPosition) > .5) {
-    scrollPosition += (scrollGoal - scrollPosition) * (1 - Math.pow(.9, dt));
-    serieEl.scrollTop = scrollPosition;
+    if (Math.abs(scrollGoal - scrollPosition) > .5) {
+      scrollPosition += (scrollGoal - scrollPosition) * (1 - Math.pow(.9, dt));
+      serieEl.scrollTop = scrollPosition;
+    } else {
+      wheelScrolling = false;
+    }
   }
 
   updateSlider();
@@ -775,7 +785,11 @@ function scrollToX(x) {
   const top = sliderEl.offsetTop + Math.max(0, Math.min(sliderDistance(), x));
   scrollPosition = serieEl.scrollTop;
   scrollGoal = top;
-  if (calm) serieEl.scrollTop = top;
+  wheelScrolling = true;
+  if (calm) {
+    wheelScrolling = false;
+    serieEl.scrollTop = top;
+  }
 }
 
 function goToSlide(index) {
@@ -808,20 +822,28 @@ stageEl.addEventListener('wheel', e => {
   const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY)
     * (e.deltaMode ? 30 : 1);
 
-  target += Math.max(-90, Math.min(90, delta)) / 420;
+  target += Math.max(-120, Math.min(120, delta)) / 280;
   settle(Math.sign(delta));
 }, { passive: false });
 
 let startX = null;
 let startTarget = 0;
 let moved = 0;
+let dragLastX = 0;
+let dragLastTime = 0;
+let dragVelocity = 0;
+let dragScale = .78;
 
 let pointerX = 0;
 let pointerY = 0;
 
 stageEl.addEventListener('pointerdown', e => {
   if (e.button !== 0 || busy) return;
-  startX = e.clientX;
+  clearTimeout(snapTimer);
+  startX = dragLastX = e.clientX;
+  dragLastTime = performance.now();
+  dragVelocity = 0;
+  dragScale = e.pointerType === 'touch' ? .58 : .78;
   startTarget = target;
   moved = 0;
 });
@@ -833,14 +855,28 @@ addEventListener('pointermove', e => {
   pointerY = e.clientY / innerHeight - .5;
 
   if (startX === null) return;
+  const now = performance.now();
+  const dt = Math.max(1, now - dragLastTime);
+  dragVelocity = (dragLastX - e.clientX) / dt;
+  dragLastX = e.clientX;
+  dragLastTime = now;
+
   moved = Math.max(moved, Math.abs(e.clientX - startX));
-  target = startTarget - (e.clientX - startX) / (cardWidth * .8);
+  target = startTarget - (e.clientX - startX) / (cardWidth * dragScale);
 });
 
 addEventListener('pointerup', () => {
   if (startX === null) return;
+  const totalDrag = startX - dragLastX;
+  const dir = Math.sign(dragVelocity || totalDrag);
   startX = null;
-  settle();
+  clearTimeout(snapTimer);
+
+  if (dir !== 0 && Math.abs(target - startTarget) < .5 && (Math.abs(dragVelocity) > .25 || Math.abs(totalDrag) > 30)) {
+    target = Math.round(startTarget) + dir;
+  } else {
+    target = Math.round(target + dir * .25);
+  }
 });
 
 addEventListener('pointercancel', () => {
