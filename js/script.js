@@ -1861,19 +1861,27 @@ function updateAboutChapters() {
     return;
   }
 
+  const maxScroll = Math.max(1, aboutEl.scrollHeight - aboutEl.clientHeight);
+  const atBottom = aboutEl.scrollTop >= maxScroll - 40;
   const inJourney = aboutJourney.getBoundingClientRect().top < aboutEl.clientHeight * .72;
-  const center = aboutEl.clientHeight * .48;
-  let closest = 0;
-  let minDist = Infinity;
 
-  aboutChapters.forEach((chapter, i) => {
-    const rect = chapter.getBoundingClientRect();
-    const dist = Math.abs(rect.top + rect.height * .5 - center);
-    if (dist < minDist) {
-      minDist = dist;
-      closest = i;
-    }
-  });
+  let closest = 0;
+  if (atBottom) {
+    closest = aboutChapters.length - 1;
+  } else {
+    const scrollRatio = Math.max(0, Math.min(1, aboutEl.scrollTop / maxScroll));
+    const center = aboutEl.clientHeight * (.38 + scrollRatio * .34);
+    let minDist = Infinity;
+
+    aboutChapters.forEach((chapter, i) => {
+      const rect = chapter.getBoundingClientRect();
+      const dist = Math.abs(rect.top + rect.height * .5 - center);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = i;
+      }
+    });
+  }
 
   aboutChapters.forEach((chapter, i) => {
     chapter.classList.toggle('is-lit', i === closest);
@@ -1891,11 +1899,16 @@ if (aboutEl && aboutJourney) {
     });
   });
 
-  aboutChapters.forEach(chapter => {
+  aboutChapters.forEach((chapter, idx) => {
     chapter.addEventListener('pointerenter', e => {
       if (e.pointerType !== 'touch' && chapter.dataset.bg) {
         setAboutBackdrop(chapter.dataset.bg);
       }
+    });
+
+    chapter.addEventListener('click', () => {
+      aboutChapters.forEach((c, i) => c.classList.toggle('is-lit', i === idx));
+      if (chapter.dataset.bg) setAboutBackdrop(chapter.dataset.bg);
     });
   });
 }
