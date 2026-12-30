@@ -1142,7 +1142,10 @@ header > :last-child {
   border: 1px solid #ffffff26;
   background: #101014;
   box-shadow: 0 18px 44px #00000080;
-  transition: transform .55s cubic-bezier(.16, 1, .3, 1), opacity .35s;
+  will-change: transform, opacity;
+  transition:
+    transform .62s cubic-bezier(.22, 1, .36, 1),
+    opacity .45s ease;
 }
 
 .deck-card img {
@@ -1153,24 +1156,51 @@ header > :last-child {
   display: block;
 }
 
-.deck-back2 {
-  transform: rotate(-7deg) translate(-12px, 10px) scale(.94);
-  opacity: .55;
+.deck-card[data-pos="0"] {
+  z-index: 5;
+  transform: translate3d(0, 0, 0) rotate(-1.5deg) scale(1);
+  opacity: 1;
 }
 
-.deck-back1 {
-  transform: rotate(5deg) translate(10px, 6px) scale(.97);
-  opacity: .78;
+.deck-card[data-pos="1"] {
+  z-index: 4;
+  transform: rotate(5.5deg) translate3d(16px, 6px, 0) scale(.97);
+  opacity: .82;
 }
 
-.deck-front {
-  transform: rotate(-1.5deg);
+.deck-card[data-pos="2"] {
+  z-index: 3;
+  transform: rotate(-7.5deg) translate3d(-16px, 10px, 0) scale(.94);
+  opacity: .62;
+}
+
+.deck-card[data-pos="3"] {
   z-index: 2;
+  transform: translate3d(0, 12px, 0) rotate(2deg) scale(.9);
+  opacity: 0;
 }
 
-.about-deck.flipping .deck-front {
-  transform: rotate(4deg) translate(14px, -10px) scale(.96);
-  opacity: .35;
+.deck-card[data-pos="4"] {
+  z-index: 1;
+  transform: translate3d(0, 14px, 0) rotate(-2deg) scale(.9);
+  opacity: 0;
+}
+
+.deck-card.is-leaving,
+.deck-card.is-leaving-left {
+  z-index: 6;
+  opacity: .92;
+  transition:
+    transform .22s cubic-bezier(.4, 0, .2, 1),
+    opacity .22s ease;
+}
+
+.deck-card.is-leaving {
+  transform: translate3d(40%, -12px, 0) rotate(11deg) scale(.95);
+}
+
+.deck-card.is-leaving-left {
+  transform: translate3d(-40%, -12px, 0) rotate(-11deg) scale(.95);
 }
 
 .about-manifesto {
@@ -1406,6 +1436,14 @@ header > :last-child {
 
   .about-statement {
     font-size: clamp(18px, 5.2vw, 24px);
+  }
+
+  .deck-card.is-leaving {
+    transform: translate3d(28%, -10px, 0) rotate(9deg) scale(.95);
+  }
+
+  .deck-card.is-leaving-left {
+    transform: translate3d(-28%, -10px, 0) rotate(-9deg) scale(.95);
   }
 
   .about-stage {

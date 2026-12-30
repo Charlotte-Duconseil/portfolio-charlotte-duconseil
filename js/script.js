@@ -1776,17 +1776,14 @@ function initContactMosaic() {
 ========================================================= */
 
 const ABOUT_DECK = [
-  { src: 'assets/images/charlotte.webp', label: 'Charlotte · Photo & DA' },
-  { src: 'assets/images/mosaic/01.webp', label: 'La Rvfleuze · Concert' },
-  { src: 'assets/images/mosaic/02.webp', label: 'Pauline · Éditorial' },
-  { src: 'assets/images/mosaic/06.webp', label: 'Nashill · Portrait' },
-  { src: 'assets/images/mosaic/08.webp', label: 'Le Cafrip · Lieux' }
+  { bg: 'assets/images/charlotte.webp' },
+  { bg: 'assets/images/mosaic/01.webp' },
+  { bg: 'assets/images/mosaic/02.webp' },
+  { bg: 'assets/images/mosaic/06.webp' },
+  { bg: 'assets/images/mosaic/08.webp' }
 ];
 
-const deckBtn = $('about-deck');
-const deckImg = $('deck-img');
-const deckBack1 = deckBtn?.querySelector('.deck-back1 img');
-const deckBack2 = deckBtn?.querySelector('.deck-back2 img');
+const deckCards = [...document.querySelectorAll('#about-deck .deck-card')];
 const aboutKeys = [...document.querySelectorAll('.about-key')];
 const aboutEl = $('apropos');
 const aboutBgA = $('about-bg-a');
@@ -1794,7 +1791,8 @@ const aboutBgB = $('about-bg-b');
 
 let aboutFrame = 0;
 let aboutBgSlot = 0;
-let currentAboutBg = ABOUT_DECK[0].src;
+let deckLeaveSide = 1;
+let currentAboutBg = ABOUT_DECK[0].bg;
 let deckTimer = null;
 
 function setAboutBackdrop(src) {
@@ -1809,36 +1807,35 @@ function setAboutBackdrop(src) {
 }
 
 function setAboutFrame(nextIndex) {
-  if (!deckBtn || !deckImg) return;
-  const idx = ((nextIndex % ABOUT_DECK.length) + ABOUT_DECK.length) % ABOUT_DECK.length;
+  const len = deckCards.length;
+  if (!len) return;
+  const idx = ((nextIndex % len) + len) % len;
   if (idx === aboutFrame) return;
-  aboutFrame = idx;
 
-  const current = ABOUT_DECK[idx];
-  const back1 = ABOUT_DECK[(idx + 1) % ABOUT_DECK.length];
-  const back2 = ABOUT_DECK[(idx + 2) % ABOUT_DECK.length];
+  const prevIdx = aboutFrame;
+  aboutFrame = idx;
 
   aboutKeys.forEach(btn => {
     btn.classList.toggle('is-active', Number(btn.dataset.frame) === idx);
   });
 
-  setAboutBackdrop(current.src);
+  setAboutBackdrop(ABOUT_DECK[idx].bg);
 
   clearTimeout(deckTimer);
-  if (calm) {
-    deckImg.src = current.src;
-    if (deckBack1) deckBack1.src = back1.src;
-    if (deckBack2) deckBack2.src = back2.src;
-    return;
-  }
+  deckCards.forEach((card, i) => {
+    card.classList.remove('is-leaving', 'is-leaving-left');
+    card.dataset.pos = String((i - idx + len) % len);
+  });
 
-  deckBtn.classList.add('flipping');
+  if (calm) return;
+
+  const leaving = deckCards[prevIdx];
+  const leaveClass = deckLeaveSide > 0 ? 'is-leaving' : 'is-leaving-left';
+  deckLeaveSide = -deckLeaveSide;
+  leaving.classList.add(leaveClass);
   deckTimer = setTimeout(() => {
-    deckImg.src = current.src;
-    if (deckBack1) deckBack1.src = back1.src;
-    if (deckBack2) deckBack2.src = back2.src;
-    deckBtn.classList.remove('flipping');
-  }, 150);
+    leaving.classList.remove(leaveClass);
+  }, 210);
 }
 
 aboutKeys.forEach(btn => {
@@ -1882,7 +1879,7 @@ function updateAboutChapters() {
     chapter.classList.toggle('is-lit', i === closest);
   });
 
-  setAboutBackdrop(inJourney ? aboutChapters[closest].dataset.bg : ABOUT_DECK[aboutFrame].src);
+  setAboutBackdrop(inJourney ? aboutChapters[closest].dataset.bg : ABOUT_DECK[aboutFrame].bg);
 }
 
 if (aboutEl && aboutJourney) {
