@@ -1310,43 +1310,6 @@ header > :last-child {
   margin-left: auto;
 }
 
-.about-ticker {
-  overflow: hidden;
-  border-top: 1px solid #ffffff22;
-  border-bottom: 1px solid #ffffff22;
-  padding: 14px 0;
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-}
-
-.about-ticker-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: mosaic-scroll 26s linear infinite;
-  animation-play-state: paused;
-}
-
-#apropos.on .about-ticker-track {
-  animation-play-state: running;
-}
-
-.about-ticker-track span {
-  font-size: clamp(13px, 1.3vw, 16px);
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  padding-right: 18px;
-  color: #d6d0c4;
-}
-
-.about-ticker-track b {
-  color: #ffffff44;
-  margin: 0 14px;
-  font-weight: 500;
-}
-
 .about-bottom {
   display: flex;
   justify-content: space-between;
