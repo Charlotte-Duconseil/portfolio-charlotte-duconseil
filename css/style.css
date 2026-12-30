@@ -865,7 +865,7 @@ header > :last-child {
 
 .contact-value {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   font-size: clamp(14px, 1.35vw, 19px);
   font-weight: 500;
@@ -874,7 +874,9 @@ header > :last-child {
 
 .contact-arrow {
   display: inline-block;
-  font-size: .85em;
+  width: .72em;
+  height: .72em;
+  flex: none;
   transition: transform .3s cubic-bezier(.16, 1, .3, 1);
 }
 
