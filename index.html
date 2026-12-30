@@ -156,11 +156,87 @@
 
   <section class="panel page" id="apropos">
 
-    <h2 data-en="About">À propos</h2>
+    <div class="about-bg" aria-hidden="true">
+      <img class="about-bg-img is-visible" id="about-bg-a" src="assets/images/charlotte.webp" alt="" decoding="async">
+      <img class="about-bg-img" id="about-bg-b" src="assets/images/mosaic/01.webp" alt="" decoding="async">
+      <div class="about-bg-grid"></div>
+    </div>
 
-    <p data-en="To be written: who you are, what you shoot, where you work.">
-      À compléter : qui tu es, ce que tu photographies, où tu travailles.
-    </p>
+    <div class="about-inner">
+
+      <div class="about-stage">
+
+        <div class="about-spread">
+
+          <div class="about-deck-wrap">
+            <div class="about-deck" id="about-deck" aria-hidden="true">
+              <span class="deck-card deck-back2"><img src="assets/images/mosaic/02.webp" alt="" decoding="async"></span>
+              <span class="deck-card deck-back1"><img src="assets/images/mosaic/01.webp" alt="" decoding="async"></span>
+              <span class="deck-card deck-front"><img id="deck-img" src="assets/images/charlotte.webp" alt="Charlotte Duconseil — Photographe et Directrice Artistique" decoding="async"></span>
+            </div>
+          </div>
+
+          <div class="about-manifesto">
+            <p class="about-statement">
+              <button class="about-key is-active" type="button" data-frame="0">Photographe &amp; DA</button>
+              basée à Bordeaux, j'explore sans limite :
+              <button class="about-key" type="button" data-frame="1">concerts &amp; festivals</button>,
+              <button class="about-key" type="button" data-frame="2">mode &amp; éditorial</button>,
+              <button class="about-key" type="button" data-frame="3">portraits</button>
+              ou <button class="about-key" type="button" data-frame="4">lieux &amp; marques</button>.
+            </p>
+          </div>
+
+        </div>
+
+        <div class="about-ticker" aria-hidden="true">
+          <div class="about-ticker-track">
+            <span>Direction Artistique <b>/</b> Photographie <b>/</b> Concerts <b>/</b> Éditorial <b>/</b> Portraits <b>/</b> Marques &amp; Lieux <b>/</b> Événementiel <b>/</b> Bordeaux <b>/</b></span>
+            <span>Direction Artistique <b>/</b> Photographie <b>/</b> Concerts <b>/</b> Éditorial <b>/</b> Portraits <b>/</b> Marques &amp; Lieux <b>/</b> Événementiel <b>/</b> Bordeaux <b>/</b></span>
+          </div>
+        </div>
+
+        <button class="about-scroll-cue" id="about-scroll-cue" type="button">
+          Scroll ↓
+        </button>
+
+      </div>
+
+      <div class="about-journey" id="about-journey">
+
+        <!-- Tu peux ajouter le nom de ton entreprise ou ton poste exact dans ce bloc -->
+        <div class="chapter is-lit" data-bg="assets/images/mosaic/02.webp">
+          <span class="chapter-kicker">Aujourd'hui · En entreprise</span>
+          <div class="chapter-title">Alternance</div>
+          <p class="chapter-sub">Communication &amp; création visuelle : création de contenu, prise de photos &amp; vidéos au quotidien.</p>
+        </div>
+
+        <div class="chapter" data-bg="assets/images/mosaic/01.webp">
+          <span class="chapter-kicker">Formation · 3e année</span>
+          <div class="chapter-title">BUT MMI</div>
+          <p class="chapter-sub">IUT Bordeaux Montaigne : Trois ans à croiser photographie, direction artistique, vidéo, design et culture digitale.</p>
+        </div>
+
+        <div class="chapter" data-bg="assets/images/mosaic/06.webp">
+          <span class="chapter-kicker">Terrain · Associatif</span>
+          <div class="chapter-title">Service civique</div>
+          <p class="chapter-sub">Association audiovisuelle : Captation, événementiel, création de contenus et esprit d'équipe.</p>
+        </div>
+
+      </div>
+
+      <div class="about-bottom">
+        <button class="about-big-cta" data-go="contact" type="button">
+          <span>Envie de collaborer ?</span>
+          <svg class="contact-arrow" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 9.5L9.5 2.5M9.5 2.5H3.5M9.5 2.5V8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button class="about-sec-cta" data-go="archives" type="button">
+          Explorer les archives →
+        </button>
+      </div>
+
+    </div>
 
   </section>
 

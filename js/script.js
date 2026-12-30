@@ -703,7 +703,7 @@ function frame(now = 0) {
       preview.style.top = `${previewY}px`;
     }
 
-    if (activePanelId !== 'serie') {
+    if (activePanelId !== 'serie' && activePanelId !== 'apropos') {
       drawAmbient(now, dt);
     }
   }
@@ -898,6 +898,11 @@ addEventListener('pointermove', e => {
   mouseY = e.clientY;
   pointerX = e.clientX / innerWidth - .5;
   pointerY = e.clientY / innerHeight - .5;
+
+  if (activePanelId === 'apropos' && aboutEl && e.pointerType !== 'touch') {
+    aboutEl.style.setProperty('--ax', `${e.clientX}px`);
+    aboutEl.style.setProperty('--ay', `${e.clientY}px`);
+  }
 
   if (startX === null) return;
   const now = performance.now();
@@ -1249,6 +1254,8 @@ function panel(id) {
       updateSlider();
     } else if (activePanelId === 'contact') {
       initContactMosaic();
+    } else if (activePanelId === 'apropos') {
+      updateAboutChapters();
     }
   }
 
@@ -1762,6 +1769,138 @@ function initContactMosaic() {
 
   host.append(mosaic);
   setTimeout(reveal, 600);
+}
+
+/* =========================================================
+   DECK PHOTO INTERACTIF — PAGE À PROPOS
+========================================================= */
+
+const ABOUT_DECK = [
+  { src: 'assets/images/charlotte.webp', label: 'Charlotte · Photo & DA' },
+  { src: 'assets/images/mosaic/01.webp', label: 'La Rvfleuze · Concert' },
+  { src: 'assets/images/mosaic/02.webp', label: 'Pauline · Éditorial' },
+  { src: 'assets/images/mosaic/06.webp', label: 'Nashill · Portrait' },
+  { src: 'assets/images/mosaic/08.webp', label: 'Le Cafrip · Lieux' }
+];
+
+const deckBtn = $('about-deck');
+const deckImg = $('deck-img');
+const deckBack1 = deckBtn?.querySelector('.deck-back1 img');
+const deckBack2 = deckBtn?.querySelector('.deck-back2 img');
+const aboutKeys = [...document.querySelectorAll('.about-key')];
+const aboutEl = $('apropos');
+const aboutBgA = $('about-bg-a');
+const aboutBgB = $('about-bg-b');
+
+let aboutFrame = 0;
+let aboutBgSlot = 0;
+let currentAboutBg = ABOUT_DECK[0].src;
+let deckTimer = null;
+
+function setAboutBackdrop(src) {
+  if (!aboutBgA || !aboutBgB || !src || src === currentAboutBg) return;
+  currentAboutBg = src;
+  const incoming = aboutBgSlot === 0 ? aboutBgB : aboutBgA;
+  const outgoing = aboutBgSlot === 0 ? aboutBgA : aboutBgB;
+  aboutBgSlot = 1 - aboutBgSlot;
+  incoming.src = src;
+  incoming.classList.add('is-visible');
+  outgoing.classList.remove('is-visible');
+}
+
+function setAboutFrame(nextIndex) {
+  if (!deckBtn || !deckImg) return;
+  const idx = ((nextIndex % ABOUT_DECK.length) + ABOUT_DECK.length) % ABOUT_DECK.length;
+  if (idx === aboutFrame) return;
+  aboutFrame = idx;
+
+  const current = ABOUT_DECK[idx];
+  const back1 = ABOUT_DECK[(idx + 1) % ABOUT_DECK.length];
+  const back2 = ABOUT_DECK[(idx + 2) % ABOUT_DECK.length];
+
+  aboutKeys.forEach(btn => {
+    btn.classList.toggle('is-active', Number(btn.dataset.frame) === idx);
+  });
+
+  setAboutBackdrop(current.src);
+
+  clearTimeout(deckTimer);
+  if (calm) {
+    deckImg.src = current.src;
+    if (deckBack1) deckBack1.src = back1.src;
+    if (deckBack2) deckBack2.src = back2.src;
+    return;
+  }
+
+  deckBtn.classList.add('flipping');
+  deckTimer = setTimeout(() => {
+    deckImg.src = current.src;
+    if (deckBack1) deckBack1.src = back1.src;
+    if (deckBack2) deckBack2.src = back2.src;
+    deckBtn.classList.remove('flipping');
+  }, 150);
+}
+
+aboutKeys.forEach(btn => {
+  const frameIdx = Number(btn.dataset.frame);
+  btn.addEventListener('click', () => setAboutFrame(frameIdx));
+  btn.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'touch') setAboutFrame(frameIdx);
+  });
+});
+
+/* =========================================================
+   PARCOURS TYPOGRAPHIQUE — FOCUS AU SCROLL
+========================================================= */
+
+const aboutJourney = $('about-journey');
+const aboutScrollCue = $('about-scroll-cue');
+const aboutChapters = [...document.querySelectorAll('.chapter')];
+
+function updateAboutChapters() {
+  if (!aboutEl || !aboutJourney || !aboutChapters.length) return;
+  if (calm) {
+    aboutChapters.forEach(c => c.classList.add('is-lit'));
+    return;
+  }
+
+  const inJourney = aboutJourney.getBoundingClientRect().top < aboutEl.clientHeight * .72;
+  const center = aboutEl.clientHeight * .48;
+  let closest = 0;
+  let minDist = Infinity;
+
+  aboutChapters.forEach((chapter, i) => {
+    const rect = chapter.getBoundingClientRect();
+    const dist = Math.abs(rect.top + rect.height * .5 - center);
+    if (dist < minDist) {
+      minDist = dist;
+      closest = i;
+    }
+  });
+
+  aboutChapters.forEach((chapter, i) => {
+    chapter.classList.toggle('is-lit', i === closest);
+  });
+
+  setAboutBackdrop(inJourney ? aboutChapters[closest].dataset.bg : ABOUT_DECK[aboutFrame].src);
+}
+
+if (aboutEl && aboutJourney) {
+  aboutEl.addEventListener('scroll', updateAboutChapters, { passive: true });
+  aboutScrollCue?.addEventListener('click', () => {
+    aboutEl.scrollTo({
+      top: Math.max(0, aboutJourney.offsetTop - 96),
+      behavior: calm ? 'auto' : 'smooth'
+    });
+  });
+
+  aboutChapters.forEach(chapter => {
+    chapter.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'touch' && chapter.dataset.bg) {
+        setAboutBackdrop(chapter.dataset.bg);
+      }
+    });
+  });
 }
 
 /* =========================================================
