@@ -58,6 +58,7 @@ const S = [
     place: 'Place des Quinconces - Bordeaux, France',
     desc: 'Prise de photos du show de La Rvfleuze pendant le Pagaille Festival.',
     img: 'assets/images/rvfleuze/cover.jpg',
+    mood: [[31, 88, 255], [22, 155, 255]],
     gal: [
       'assets/images/rvfleuze/photo-01.jpg',
       'assets/images/rvfleuze/photo-02.jpg',
@@ -72,6 +73,7 @@ const S = [
     place: 'Bordeaux, France',
     desc: 'Shooting photo inspiré des codes de l’éditorial de mode.',
     img: 'assets/images/pauline/pauline.jpg',
+    mood: [[190, 184, 176], [86, 102, 148]],
     gal: [
       'assets/images/pauline/photo-01.webp',
       'assets/images/pauline/photo-02.webp',
@@ -88,6 +90,7 @@ const S = [
     place: 'Place des Quinconces - Bordeaux, France',
     desc: 'Prise de photos du show de Aupinard pendant le Pagaille Festival.',
     img: 'assets/images/aupinard/cover.jpg',
+    mood: [[214, 152, 92], [74, 112, 156]],
     gal: [
       'assets/images/aupinard/cover.jpg',
       'assets/images/aupinard/photo-03.jpg',
@@ -105,6 +108,7 @@ const S = [
     place: 'Place des Quinconces - Bordeaux, France',
     desc: 'Prise de photos du show de Dinaa pendant le Pagaille Festival',
     img: 'assets/images/dinaa/cover.jpg',
+    mood: [[74, 148, 206], [192, 122, 58]],
     gal: [
       'assets/images/dinaa/photo-01.jpg',
       'assets/images/dinaa/photo-02.jpg',
@@ -123,6 +127,7 @@ const S = [
     desc: 'Voyagez avec moi en visitant le monde.',
     archiveOnly: true,
     img: 'assets/images/paysage/cover.webp',
+    mood: [[62, 138, 175], [168, 136, 98]],
     gal: [
       'assets/images/paysage/2.webp',
       'assets/images/paysage/3.webp',
@@ -147,6 +152,7 @@ const S = [
     place: 'Le pas de lune - Bordeaux, France',
     desc: "Prise de photos du show de l'artiste bordelais Nashill.",
     img: 'assets/images/concert/photo-01.jpg',
+    mood: [[210, 44, 48], [134, 28, 68]],
     gal: [
       'assets/images/concert/photo-02.jpg',
       'assets/images/concert/photo-03.jpg',
@@ -161,6 +167,7 @@ const S = [
     place: "Vivres de l'Art - Bordeaux, France",
     desc: 'Prise de photo pour un café-friperie situé en plein centre de Bordeaux.',
     img: 'assets/images/blurry/cover.jpg',
+    mood: [[26, 126, 228], [218, 156, 92]],
     gal: [
       'assets/images/blurry/photo-01.jpg',
       'assets/images/blurry/cover.jpg',
@@ -183,6 +190,7 @@ const S = [
     place: 'Bordeaux, France',
     desc: 'Prise de photo pour un café-friperie situé en plein centre de Bordeaux.',
     img: 'assets/images/cafrip/cover.jpg',
+    mood: [[232, 80, 36], [76, 132, 184]],
     gal: [
       'assets/images/cafrip/photo-01.jpg',
       'assets/images/cafrip/photo-02.jpg',
@@ -194,6 +202,8 @@ const S = [
     ]
   }
 ];
+
+const PANEL_MOOD = [[31, 81, 255], [122, 66, 234]];
 
 const HOME = S.map((project, i) => (project.archiveOnly ? -1 : i)).filter(i => i >= 0);
 const N = HOME.length;
@@ -691,6 +701,10 @@ function frame(now = 0) {
       previewY += (mouseY - previewY) * .16;
       preview.style.left = `${previewX}px`;
       preview.style.top = `${previewY}px`;
+    }
+
+    if (activePanelId !== 'serie') {
+      drawAmbient(now, dt);
     }
   }
 
@@ -1233,6 +1247,8 @@ function panel(id) {
       scrollGoal = 0;
       scrollPosition = 0;
       updateSlider();
+    } else if (activePanelId === 'contact') {
+      initContactMosaic();
     }
   }
 
@@ -1244,6 +1260,8 @@ function panel(id) {
     dust.classList.toggle('front', !!activePanelId && activePanelId !== 'serie');
     dust.classList.toggle('off', activePanelId === 'serie');
   }
+
+  document.body.classList.toggle('panel-open', !!activePanelId && activePanelId !== 'serie');
 }
 
 /* =========================================================
@@ -1502,14 +1520,95 @@ listEl.addEventListener('pointerleave', () => {
 });
 
 /* =========================================================
+   FOND — LUMIÈRE AMBIANTE RÉACTIVE (canvas 160×160 lissé)
+========================================================= */
+
+const ambient = document.createElement('canvas');
+ambient.id = 'ambient';
+ambient.width = 160;
+ambient.height = 160;
+ambient.setAttribute('aria-hidden', 'true');
+document.body.prepend(ambient);
+
+const ambientCtx = ambient.getContext('2d', { alpha: false });
+const initialMood = S[HOME[0]].mood ?? PANEL_MOOD;
+const moodC1 = [...initialMood[0]];
+const moodC2 = [...initialMood[1]];
+let spotX = .5;
+let spotY = .45;
+
+function drawOrb(x, y, radius, r, g, b, alpha) {
+  const grad = ambientCtx.createRadialGradient(x, y, 0, x, y, radius);
+  grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+  grad.addColorStop(.55, `rgba(${r},${g},${b},${alpha * .32})`);
+  grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  ambientCtx.fillStyle = grad;
+  ambientCtx.fillRect(0, 0, 160, 160);
+}
+
+function drawAmbient(now, dt) {
+  const targetMood = activePanelId
+    ? PANEL_MOOD
+    : (S[HOME[mod(Math.round(pos))]]?.mood ?? PANEL_MOOD);
+
+  const lerp = calm ? 1 : 1 - Math.pow(.94, dt);
+  for (let i = 0; i < 3; i++) {
+    moodC1[i] += (targetMood[0][i] - moodC1[i]) * lerp;
+    moodC2[i] += (targetMood[1][i] - moodC2[i]) * lerp;
+  }
+
+  const r1 = moodC1[0] | 0, g1 = moodC1[1] | 0, b1 = moodC1[2] | 0;
+  const r2 = moodC2[0] | 0, g2 = moodC2[1] | 0, b2 = moodC2[2] | 0;
+
+  spotX += ((.5 + pointerX * .45) - spotX) * (calm ? 1 : .06);
+  spotY += ((.45 + pointerY * .45) - spotY) * (calm ? 1 : .06);
+
+  const t = calm ? 0 : now * .00028;
+
+  ambientCtx.globalCompositeOperation = 'source-over';
+  ambientCtx.fillStyle = '#07070a';
+  ambientCtx.fillRect(0, 0, 160, 160);
+
+  ambientCtx.globalCompositeOperation = 'screen';
+
+  /* 1. Grande nappe colorée principale (dérive lente) */
+  drawOrb(
+    80 + Math.sin(t) * 34,
+    74 + Math.cos(t * .8) * 26,
+    125, r1, g1, b1, .34
+  );
+
+  /* 2. Contre-lumière secondaire opposée */
+  drawOrb(
+    80 - Math.cos(t * .7) * 42,
+    92 + Math.sin(t * 1.1) * 30,
+    115, r2, g2, b2, .26
+  );
+
+  /* 3. Halo subtil derrière le sujet / curseur */
+  drawOrb(
+    spotX * 160,
+    spotY * 160,
+    95, r1, g1, b1, .16
+  );
+
+  /* 4. Reflet bas profond pour donner du relief */
+  drawOrb(
+    36 + Math.sin(t * .55 + 2) * 30,
+    144 + Math.cos(t * .65) * 14,
+    98, r2, g2, b2, .18
+  );
+}
+
+/* =========================================================
    GRAIN ARGENTIQUE (pool de 4 trames pré-générées)
 ========================================================= */
 
 const DUST = {
-  density: .045,
-  darkDensity: .012,
-  intensity: .48,
-  refresh: 160,
+  density: .026,
+  darkDensity: .014,
+  intensity: .30,
+  refresh: 140,
   scale: .75,
   frames: 4
 };
@@ -1560,9 +1659,8 @@ function createGrainFrame(width, height) {
   for (let i = 0; i < largeGrains; i++) {
     const x = Math.random() * width;
     const y = Math.random() * height;
-    const size = Math.random() < .85 ? 1 : 2 + Math.random() * 2;
-    ctx.fillStyle = `rgba(255,255,255,${.08 + Math.random() * .42})`;
-    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = `rgba(255,255,255,${.05 + Math.random() * .16})`;
+    ctx.fillRect(x, y, 1, 1);
   }
 
   return canvas;
@@ -1610,6 +1708,63 @@ function drawDust(now = 0) {
 }
 
 /* =========================================================
+   MOSAÏQUE ANIMÉE — PAGE CONTACT
+========================================================= */
+
+let contactMosaicReady = false;
+
+function initContactMosaic() {
+  if (contactMosaicReady) return;
+  const host = $('contact-bg');
+  if (!host) return;
+  contactMosaicReady = true;
+
+  const picked = Array.from({ length: 18 }, (_, i) => `assets/images/mosaic/${num(i)}.webp`);
+  const mosaic = document.createElement('div');
+  mosaic.className = 'contact-mosaic';
+
+  let loaded = 0;
+  let revealed = false;
+  const reveal = () => {
+    if (revealed) return;
+    revealed = true;
+    mosaic.classList.add('ready');
+  };
+
+  for (let r = 0; r < 3; r++) {
+    const row = document.createElement('div');
+    row.className = 'contact-row';
+
+    const track = document.createElement('div');
+    track.className = 'contact-track';
+
+    const slice = picked.slice(r * 6, (r + 1) * 6);
+    [...slice, ...slice].forEach((src, idx) => {
+      const img = document.createElement('img');
+      img.decoding = 'async';
+      img.draggable = false;
+      img.alt = '';
+      if (idx < slice.length) {
+        const done = () => {
+          loaded++;
+          if (loaded >= 6) reveal();
+        };
+        img.onload = done;
+        img.onerror = done;
+      }
+      img.src = src;
+      track.append(img);
+    });
+
+    row.append(track);
+    mosaic.append(row);
+  }
+
+  host.append(mosaic);
+  setTimeout(reveal, 600);
+}
+
+/* =========================================================
    INITIALISATION
 ========================================================= */
 
@@ -1617,3 +1772,9 @@ list();
 hint();
 frame();
 drawDust();
+
+if ('requestIdleCallback' in window) {
+  requestIdleCallback(initContactMosaic, { timeout: 2000 });
+} else {
+  setTimeout(initContactMosaic, 1200);
+}
