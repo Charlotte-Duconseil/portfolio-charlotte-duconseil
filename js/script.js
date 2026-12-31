@@ -57,13 +57,13 @@ const S = [
     year: '2025',
     place: 'Place des Quinconces - Bordeaux, France',
     desc: 'Prise de photos du show de La Rvfleuze pendant le Pagaille Festival.',
-    img: 'assets/images/rvfleuze/cover.jpg',
+    img: 'assets/images/rvfleuze/cover.webp',
     mood: [[31, 88, 255], [22, 155, 255]],
     gal: [
-      'assets/images/rvfleuze/photo-01.jpg',
-      'assets/images/rvfleuze/photo-02.jpg',
-      'assets/images/rvfleuze/photo-03.jpg',
-      'assets/images/rvfleuze/cover.jpg'
+      'assets/images/rvfleuze/photo-01.webp',
+      'assets/images/rvfleuze/photo-02.webp',
+      'assets/images/rvfleuze/photo-03.webp',
+      'assets/images/rvfleuze/cover.webp'
     ]
   },
   {
@@ -72,7 +72,7 @@ const S = [
     year: '2025',
     place: 'Bordeaux, France',
     desc: 'Shooting photo inspiré des codes de l’éditorial de mode.',
-    img: 'assets/images/pauline/pauline.jpg',
+    img: 'assets/images/pauline/pauline.webp',
     mood: [[190, 184, 176], [86, 102, 148]],
     gal: [
       'assets/images/pauline/photo-01.webp',
@@ -89,16 +89,16 @@ const S = [
     year: '2025',
     place: 'Place des Quinconces - Bordeaux, France',
     desc: 'Prise de photos du show de Aupinard pendant le Pagaille Festival.',
-    img: 'assets/images/aupinard/cover.jpg',
+    img: 'assets/images/aupinard/cover.webp',
     mood: [[214, 152, 92], [74, 112, 156]],
     gal: [
-      'assets/images/aupinard/cover.jpg',
-      'assets/images/aupinard/photo-03.jpg',
-      'assets/images/aupinard/photo-04.jpg',
-      'assets/images/aupinard/photo-01.jpg',
-      'assets/images/aupinard/photo-05.jpg',
-      'assets/images/aupinard/photo-06.jpg',
-      'assets/images/aupinard/photo-07.jpg'
+      'assets/images/aupinard/cover.webp',
+      'assets/images/aupinard/photo-03.webp',
+      'assets/images/aupinard/photo-04.webp',
+      'assets/images/aupinard/photo-01.webp',
+      'assets/images/aupinard/photo-05.webp',
+      'assets/images/aupinard/photo-06.webp',
+      'assets/images/aupinard/photo-07.webp'
     ]
   },
   {
@@ -107,15 +107,15 @@ const S = [
     year: '2025',
     place: 'Place des Quinconces - Bordeaux, France',
     desc: 'Prise de photos du show de Dinaa pendant le Pagaille Festival',
-    img: 'assets/images/dinaa/cover.jpg',
+    img: 'assets/images/dinaa/cover.webp',
     mood: [[74, 148, 206], [192, 122, 58]],
     gal: [
-      'assets/images/dinaa/photo-01.jpg',
-      'assets/images/dinaa/photo-02.jpg',
-      'assets/images/dinaa/photo-03.jpg',
-      'assets/images/dinaa/cover.jpg',
-      'assets/images/dinaa/photo-04.jpg',
-      'assets/images/dinaa/photo-05.jpg'
+      'assets/images/dinaa/photo-01.webp',
+      'assets/images/dinaa/photo-02.webp',
+      'assets/images/dinaa/photo-03.webp',
+      'assets/images/dinaa/cover.webp',
+      'assets/images/dinaa/photo-04.webp',
+      'assets/images/dinaa/photo-05.webp'
     ]
   },
   {
@@ -151,13 +151,13 @@ const S = [
     year: '2026',
     place: 'Le pas de lune - Bordeaux, France',
     desc: "Prise de photos du show de l'artiste bordelais Nashill.",
-    img: 'assets/images/concert/photo-01.jpg',
+    img: 'assets/images/concert/photo-01.webp',
     mood: [[210, 44, 48], [134, 28, 68]],
     gal: [
-      'assets/images/concert/photo-02.jpg',
-      'assets/images/concert/photo-03.jpg',
-      'assets/images/concert/photo-01.jpg',
-      'assets/images/concert/photo-04.jpg'
+      'assets/images/concert/photo-02.webp',
+      'assets/images/concert/photo-03.webp',
+      'assets/images/concert/photo-01.webp',
+      'assets/images/concert/photo-04.webp'
     ]
   },
   {
@@ -166,20 +166,20 @@ const S = [
     year: '2026',
     place: "Vivres de l'Art - Bordeaux, France",
     desc: 'Prise de photo pour un café-friperie situé en plein centre de Bordeaux.',
-    img: 'assets/images/blurry/cover.jpg',
+    img: 'assets/images/blurry/cover.webp',
     mood: [[26, 126, 228], [218, 156, 92]],
     gal: [
-      'assets/images/blurry/photo-01.jpg',
-      'assets/images/blurry/cover.jpg',
-      'assets/images/blurry/photo-02.jpg',
-      'assets/images/blurry/photo-03.jpg',
-      'assets/images/blurry/photo-04.jpg',
-      'assets/images/blurry/photo-05.jpg',
-      'assets/images/blurry/photo-06.jpg',
-      'assets/images/blurry/photo-07.jpg',
-      'assets/images/blurry/photo-08.jpg',
-      'assets/images/blurry/photo-09.jpg',
-      'assets/images/blurry/photo-10.jpg'
+      'assets/images/blurry/photo-01.webp',
+      'assets/images/blurry/cover.webp',
+      'assets/images/blurry/photo-02.webp',
+      'assets/images/blurry/photo-03.webp',
+      'assets/images/blurry/photo-04.webp',
+      'assets/images/blurry/photo-05.webp',
+      'assets/images/blurry/photo-06.webp',
+      'assets/images/blurry/photo-07.webp',
+      'assets/images/blurry/photo-08.webp',
+      'assets/images/blurry/photo-09.webp',
+      'assets/images/blurry/photo-10.webp'
     ]
   },
   {
@@ -189,16 +189,16 @@ const S = [
     year: '2025',
     place: 'Bordeaux, France',
     desc: 'Prise de photo pour un café-friperie situé en plein centre de Bordeaux.',
-    img: 'assets/images/cafrip/cover.jpg',
+    img: 'assets/images/cafrip/cover.webp',
     mood: [[232, 80, 36], [76, 132, 184]],
     gal: [
-      'assets/images/cafrip/photo-01.jpg',
-      'assets/images/cafrip/photo-02.jpg',
-      'assets/images/cafrip/photo-03.jpg',
-      'assets/images/cafrip/photo-04.jpg',
-      'assets/images/cafrip/photo-05.jpg',
-      'assets/images/cafrip/photo-06.jpg',
-      'assets/images/cafrip/photo-07.jpg'
+      'assets/images/cafrip/photo-01.webp',
+      'assets/images/cafrip/photo-02.webp',
+      'assets/images/cafrip/photo-03.webp',
+      'assets/images/cafrip/photo-04.webp',
+      'assets/images/cafrip/photo-05.webp',
+      'assets/images/cafrip/photo-06.webp',
+      'assets/images/cafrip/photo-07.webp'
     ]
   }
 ];
@@ -246,7 +246,7 @@ const cards = HOME.map((projectIndex, slot) => {
   card.setAttribute('aria-label', project.t);
 
   const image = document.createElement('img');
-  image.src = project.img;
+  image.decoding = 'async';
   image.alt = '';
   image.draggable = false;
 
@@ -480,10 +480,14 @@ if (gl) {
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 
       /* Textures des projets */
-      const textures = HOME.map(projectIndex => {
+      const textures = HOME.map((projectIndex, slot) => {
         const project = S[projectIndex];
         const texture = gl.createTexture();
         const image = new Image();
+        image.decoding = 'async';
+        image.fetchPriority = slot === 0
+          ? 'high'
+          : (slot === 1 || slot === N - 1) ? 'auto' : 'low';
 
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -627,6 +631,14 @@ if (gl) {
   console.warn('WebGL indisponible : affichage classique des images.');
 }
 
+if (!draw) {
+  cards.forEach((card, slot) => {
+    const img = card.firstChild;
+    img.fetchPriority = slot === 0 ? 'high' : 'auto';
+    img.src = S[HOME[slot]].img;
+  });
+}
+
 /* =========================================================
   APERÇU ARCHIVES — ÉTAT
 ========================================================= */
@@ -727,10 +739,28 @@ function frame(now = 0) {
   requestAnimationFrame(frame);
 }
 
+const preloadedUrls = new Set();
+let preloadTimer = null;
+
+function preloadImage(url, priority = 'low') {
+  if (!url || preloadedUrls.has(url)) return;
+  preloadedUrls.add(url);
+  const img = new Image();
+  img.decoding = 'async';
+  img.fetchPriority = priority;
+  img.src = url;
+}
+
 function updateLabel() {
   const project = S[HOME[cur]];
   nameEl.innerHTML = `<span>${project.t} — ${project.k}</span>`;
   countEl.textContent = `${num(cur)} / ${num(N - 1)}`;
+
+  clearTimeout(preloadTimer);
+  preloadTimer = setTimeout(() => {
+    if (activePanelId !== '') return;
+    project.gal.slice(0, 2).forEach(url => preloadImage(url, 'low'));
+  }, 350);
 }
 
 function settle(direction = 0) {
@@ -1001,6 +1031,8 @@ function fill(index) {
   const project = S[index];
   activeProject = index;
 
+  himgEl.decoding = 'async';
+  himgEl.fetchPriority = 'high';
   himgEl.src = project.img;
   himgEl.alt = project.t;
 
@@ -1020,14 +1052,19 @@ function fill(index) {
   project.gal.forEach((photo, i) => {
     const image = new Image();
     image.alt = `${project.t} - Photo ${i + 1}`;
-    image.loading = 'lazy';
+    image.loading = i < 4 ? 'eager' : 'lazy';
     image.decoding = 'async';
-    image.src = photo;
+    if (i < 2) image.fetchPriority = 'high';
 
-    image.onload = () => {
+    const onLoaded = () => {
       image.classList.toggle('wide', image.naturalWidth > image.naturalHeight);
+      image.classList.add('loaded');
       updateSlider();
     };
+    image.onload = onLoaded;
+    image.onerror = () => image.classList.add('loaded');
+    image.src = photo;
+    if (image.complete && image.naturalWidth) onLoaded();
 
     image.tabIndex = 0;
     image.draggable = false;
@@ -1465,6 +1502,11 @@ function view(index, direction = 0) {
   lbimgEl.src = all[at].src;
   lbimgEl.alt = all[at].alt;
   lbnEl.textContent = `${num(at)} / ${num(all.length - 1)}`;
+
+  if (all.length > 1) {
+    preloadImage(all[(at + 1) % all.length].src, 'auto');
+    preloadImage(all[(at - 1 + all.length) % all.length].src, 'auto');
+  }
 
   if (!calm) {
     lbimgEl.animate(

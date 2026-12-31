@@ -380,6 +380,7 @@ header > :last-child {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  background: #141418;
 }
 
 .hero > img {
@@ -535,6 +536,13 @@ header > :last-child {
   display: block;
   border-radius: 10px;
   cursor: zoom-in;
+  background: #e3dfd7;
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+
+.gal img.loaded {
+  opacity: 1;
 }
 
 .gal img.wide {

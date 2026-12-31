@@ -9,6 +9,7 @@
 
   <!-- Feuille de style -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" as="image" href="assets/images/rvfleuze/cover.webp" fetchpriority="high">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -169,8 +170,8 @@
   <section class="panel page" id="apropos">
 
     <div class="about-bg" aria-hidden="true">
-      <img class="about-bg-img is-visible" id="about-bg-a" src="assets/images/charlotte.webp" alt="" decoding="async">
-      <img class="about-bg-img" id="about-bg-b" src="assets/images/mosaic/01.webp" alt="" decoding="async">
+      <img class="about-bg-img is-visible" id="about-bg-a" src="assets/images/charlotte.webp" alt="" loading="lazy" fetchpriority="low" decoding="async">
+      <img class="about-bg-img" id="about-bg-b" src="assets/images/mosaic/01.webp" alt="" loading="lazy" fetchpriority="low" decoding="async">
       <div class="optical-grid about-bg-grid"></div>
     </div>
 
@@ -182,11 +183,11 @@
 
           <div class="about-deck-wrap">
             <div class="about-deck" id="about-deck" aria-hidden="true">
-              <span class="deck-card" data-pos="0"><img src="assets/images/charlotte.webp" alt="Charlotte Duconseil — Photographe et Directrice Artistique" decoding="async"></span>
-              <span class="deck-card" data-pos="1"><img src="assets/images/about/rvfleuze.webp" alt="" decoding="async"></span>
-              <span class="deck-card" data-pos="2"><img src="assets/images/about/pauline.webp" alt="" decoding="async"></span>
-              <span class="deck-card" data-pos="3"><img src="assets/images/about/nashill.webp" alt="" decoding="async"></span>
-              <span class="deck-card" data-pos="4"><img src="assets/images/about/cafrip.webp" alt="" decoding="async"></span>
+              <span class="deck-card" data-pos="0"><img src="assets/images/charlotte.webp" alt="Charlotte Duconseil — Photographe et Directrice Artistique" loading="lazy" fetchpriority="low" decoding="async"></span>
+              <span class="deck-card" data-pos="1"><img src="assets/images/about/rvfleuze.webp" alt="" loading="lazy" fetchpriority="low" decoding="async"></span>
+              <span class="deck-card" data-pos="2"><img src="assets/images/about/pauline.webp" alt="" loading="lazy" fetchpriority="low" decoding="async"></span>
+              <span class="deck-card" data-pos="3"><img src="assets/images/about/nashill.webp" alt="" loading="lazy" fetchpriority="low" decoding="async"></span>
+              <span class="deck-card" data-pos="4"><img src="assets/images/about/cafrip.webp" alt="" loading="lazy" fetchpriority="low" decoding="async"></span>
             </div>
           </div>
 
