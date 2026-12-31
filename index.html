@@ -21,6 +21,16 @@
 
 <body>
 
+  <div class="optical-grid" id="cursor-grid" aria-hidden="true"></div>
+
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <clipPath id="crt-card-clip" clipPathUnits="objectBoundingBox">
+        <path d="M 0.10 0.022 Q 0.5 -0.012 0.90 0.022 Q 0.973 0.028 0.978 0.10 Q 1.012 0.5 0.978 0.90 Q 0.973 0.972 0.90 0.978 Q 0.5 1.012 0.10 0.978 Q 0.027 0.972 0.022 0.90 Q -0.012 0.5 0.022 0.10 Q 0.027 0.028 0.10 0.022 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
   <!-- =========================
       EN-TÊTE
   ========================== -->
@@ -56,6 +66,8 @@
   ========================== -->
 
   <article class="panel" id="serie">
+
+    <div class="optical-grid serie-grid" aria-hidden="true"></div>
 
     <div class="hero">
       <img id="himg" alt="">
@@ -159,7 +171,7 @@
     <div class="about-bg" aria-hidden="true">
       <img class="about-bg-img is-visible" id="about-bg-a" src="assets/images/charlotte.webp" alt="" decoding="async">
       <img class="about-bg-img" id="about-bg-b" src="assets/images/mosaic/01.webp" alt="" decoding="async">
-      <div class="about-bg-grid"></div>
+      <div class="optical-grid about-bg-grid"></div>
     </div>
 
     <div class="about-inner">
@@ -242,7 +254,9 @@
 
   <section class="panel page" id="contact">
 
-    <div class="contact-bg" id="contact-bg" aria-hidden="true"></div>
+    <div class="contact-bg" id="contact-bg" aria-hidden="true">
+      <div class="optical-grid contact-bg-grid"></div>
+    </div>
 
     <div class="contact-inner">
       <h2 data-en="Let's create together">Un projet en tête ? </h2>

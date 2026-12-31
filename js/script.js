@@ -703,6 +703,22 @@ function frame(now = 0) {
       preview.style.top = `${previewY}px`;
     }
 
+    if (gridActive && !calm) {
+      const gLerp = 1 - Math.pow(.84, dt);
+      const dx = targetGridX - gridX;
+      const dy = targetGridY - gridY;
+      if (Math.abs(dx) > .25 || Math.abs(dy) > .25) {
+        gridX += dx * gLerp;
+        gridY += dy * gLerp;
+        document.documentElement.style.setProperty('--gx', `${gridX.toFixed(1)}px`);
+        document.documentElement.style.setProperty('--gy', `${gridY.toFixed(1)}px`);
+      }
+    }
+
+    if (activePanelId === 'contact' && drawContactMosaic) {
+      drawContactMosaic(now);
+    }
+
     if (activePanelId !== 'serie' && activePanelId !== 'apropos') {
       drawAmbient(now, dt);
     }
@@ -881,6 +897,11 @@ let dragScale = .78;
 
 let pointerX = 0;
 let pointerY = 0;
+let gridX = innerWidth * .5;
+let gridY = innerHeight * .42;
+let targetGridX = gridX;
+let targetGridY = gridY;
+let gridActive = false;
 
 stageEl.addEventListener('pointerdown', e => {
   if (e.button !== 0 || busy) return;
@@ -899,9 +920,16 @@ addEventListener('pointermove', e => {
   pointerX = e.clientX / innerWidth - .5;
   pointerY = e.clientY / innerHeight - .5;
 
-  if (activePanelId === 'apropos' && aboutEl && e.pointerType !== 'touch') {
-    aboutEl.style.setProperty('--ax', `${e.clientX}px`);
-    aboutEl.style.setProperty('--ay', `${e.clientY}px`);
+  if (e.pointerType !== 'touch') {
+    targetGridX = e.clientX;
+    targetGridY = e.clientY;
+    gridActive = true;
+    if (calm) {
+      gridX = e.clientX;
+      gridY = e.clientY;
+      document.documentElement.style.setProperty('--gx', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--gy', `${e.clientY}px`);
+    }
   }
 
   if (startX === null) return;
@@ -1715,10 +1743,11 @@ function drawDust(now = 0) {
 }
 
 /* =========================================================
-   MOSAÏQUE ANIMÉE — PAGE CONTACT
+   MOSAÏQUE WEBGL CRT ANIMÉE — PAGE CONTACT
 ========================================================= */
 
 let contactMosaicReady = false;
+let drawContactMosaic = null;
 
 function initContactMosaic() {
   if (contactMosaicReady) return;
@@ -1727,6 +1756,292 @@ function initContactMosaic() {
   contactMosaicReady = true;
 
   const picked = Array.from({ length: 18 }, (_, i) => `assets/images/mosaic/${num(i)}.webp`);
+  const canvas = document.createElement('canvas');
+  canvas.id = 'contact-gl';
+  const cgl = canvas.getContext('webgl', {
+    antialias: true,
+    alpha: true,
+    premultipliedAlpha: false
+  });
+
+  if (cgl) {
+    const compile = (type, src) => {
+      const sh = cgl.createShader(type);
+      cgl.shaderSource(sh, src);
+      cgl.compileShader(sh);
+      if (!cgl.getShaderParameter(sh, cgl.COMPILE_STATUS)) {
+        console.error('Erreur shader contact :', cgl.getShaderInfoLog(sh));
+        cgl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    };
+
+    const vs = compile(
+      cgl.VERTEX_SHADER,
+      `
+        attribute vec2 p;
+        uniform vec2 view;
+        uniform vec2 size;
+        uniform vec2 c;
+        uniform float x;
+        uniform float s;
+        uniform float tube;
+        uniform float bulge;
+        uniform float curve;
+        uniform float bleed;
+        varying vec2 uv;
+        varying float nx;
+
+        void main() {
+          vec2 expanded = (p - .5) * (size + vec2(bleed * 2.0));
+          uv = expanded / size + .5;
+
+          vec2 q = clamp(expanded / (size * .5), -1.0, 1.0);
+          vec2 B = expanded * (
+            1.0 + tube * bulge * vec2(1.0 - q.y * q.y, .6 * (1.0 - q.x * q.x))
+          );
+
+          vec2 P = B + vec2(x, c.y);
+          vec2 n = P / (view * .5);
+          nx = n.x;
+          vec2 m = min(n * n, vec2(2.5));
+
+          P.y *= 1.0 - tube * (curve + abs(s) * .08) * m.x;
+          P.x *= 1.0 - tube * curve * (.35 * m.x + .3 * m.y);
+          P.x -= s * sin(p.y * 3.14159) * size.x * .06;
+
+          gl_Position = vec4(P.x / view.x * 2.0, -P.y / view.y * 2.0, 0.0, 1.0);
+        }
+      `
+    );
+
+    const fs = compile(
+      cgl.FRAGMENT_SHADER,
+      `
+        precision highp float;
+        uniform sampler2D t;
+        uniform vec2 size;
+        uniform float s;
+        uniform float par;
+        uniform float rad;
+        uniform float aa;
+        uniform float bleed;
+        uniform float tube;
+        uniform float gray;
+        uniform float scan;
+        uniform float vig;
+        uniform float imgRatio;
+        varying vec2 uv;
+        varying float nx;
+
+        vec2 coverUv(vec2 u, float imgR, float boxR) {
+          vec2 scale = imgR > boxR
+            ? vec2(boxR / imgR, 1.0)
+            : vec2(1.0, imgR / boxR);
+          return (u - 0.5) * scale + 0.5;
+        }
+
+        void main() {
+          float e = smoothstep(.28, .98, abs(nx)) * tube;
+          float amt = clamp(e + abs(s) * .55 + .14, 0.0, 1.0);
+
+          vec2 p = (uv - .5) * size;
+          vec2 q = abs(p) - (size * .5 - vec2(rad));
+          float dist = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - rad;
+          float mask = 1.0 - smoothstep(-aa, bleed, dist);
+
+          vec2 st = coverUv(uv, imgRatio, size.x / size.y);
+          st.x += par;
+          float dir = nx < 0.0 ? -1.0 : 1.0;
+
+          vec3 col = vec3(0.0);
+          vec3 sum = vec3(0.0);
+
+          for (int i = 0; i < 12; i++) {
+            float f = float(i) / 11.0;
+            vec3 w = max(vec3(0.0), 1.0 - abs(vec3(f) - vec3(.15, .5, .85)) * 2.2) + .08;
+            col += texture2D(t, st + vec2((f - .5) * amt * .13 * dir, 0.0), amt * 2.2).rgb * w;
+            sum += w;
+          }
+
+          vec3 color = col / sum;
+          float lum = dot(color, vec3(.299, .587, .114));
+          color = mix(color, vec3(lum) * .78, gray);
+
+          float line = .5 + .5 * cos(uv.y * size.y * 6.28318 / 4.0);
+          color *= 1.0 + tube * scan * (line - .4);
+
+          vec2 v = uv * 2.0 - 1.0;
+          color *= 1.0 - tube * vig * min(dot(v * v, v * v), 1.5);
+          color *= .68;
+
+          gl_FragColor = vec4(color, mask);
+        }
+      `
+    );
+
+    if (vs && fs) {
+      const prog = cgl.createProgram();
+      cgl.attachShader(prog, vs);
+      cgl.attachShader(prog, fs);
+      cgl.linkProgram(prog);
+
+      if (cgl.getProgramParameter(prog, cgl.LINK_STATUS)) {
+        cgl.useProgram(prog);
+
+        const GRID = 12;
+        const verts = [];
+        for (let i = 0; i < GRID; i++) {
+          for (let j = 0; j < GRID; j++) {
+            const a = i / GRID, b = j / GRID, c = (i + 1) / GRID, d = (j + 1) / GRID;
+            verts.push(a, b, c, b, a, d, a, d, c, b, c, d);
+          }
+        }
+        const vCount = verts.length / 2;
+        const buf = cgl.createBuffer();
+        cgl.bindBuffer(cgl.ARRAY_BUFFER, buf);
+        cgl.bufferData(cgl.ARRAY_BUFFER, new Float32Array(verts), cgl.STATIC_DRAW);
+
+        const attr = cgl.getAttribLocation(prog, 'p');
+        cgl.enableVertexAttribArray(attr);
+        cgl.vertexAttribPointer(attr, 2, cgl.FLOAT, false, 0, 0);
+
+        const CU = {};
+        [
+          'view', 'size', 'c', 'x', 's', 'par', 'rad',
+          'aa', 'bleed', 'tube', 'bulge', 'curve', 'gray', 'scan', 'vig', 'imgRatio'
+        ].forEach(name => {
+          CU[name] = cgl.getUniformLocation(prog, name);
+        });
+
+        cgl.enable(cgl.BLEND);
+        cgl.blendFunc(cgl.SRC_ALPHA, cgl.ONE_MINUS_SRC_ALPHA);
+        cgl.pixelStorei(cgl.UNPACK_FLIP_Y_WEBGL, false);
+
+        let loaded = 0;
+        let revealed = false;
+        const reveal = () => {
+          if (revealed) return;
+          revealed = true;
+          canvas.classList.add('ready');
+        };
+
+        const cTextures = picked.map(src => {
+          const tex = cgl.createTexture();
+          tex.ready = false;
+          tex.ratio = 1;
+
+          cgl.bindTexture(cgl.TEXTURE_2D, tex);
+          cgl.texParameteri(cgl.TEXTURE_2D, cgl.TEXTURE_WRAP_S, cgl.CLAMP_TO_EDGE);
+          cgl.texParameteri(cgl.TEXTURE_2D, cgl.TEXTURE_WRAP_T, cgl.CLAMP_TO_EDGE);
+          cgl.texParameteri(cgl.TEXTURE_2D, cgl.TEXTURE_MIN_FILTER, cgl.LINEAR_MIPMAP_LINEAR);
+          cgl.texParameteri(cgl.TEXTURE_2D, cgl.TEXTURE_MAG_FILTER, cgl.LINEAR);
+
+          const img = new Image();
+          img.decoding = 'async';
+          img.onload = () => {
+            const off = document.createElement('canvas');
+            off.width = 512;
+            off.height = 512;
+            off.getContext('2d').drawImage(img, 0, 0, 512, 512);
+            tex.ratio = img.naturalWidth / Math.max(img.naturalHeight, 1);
+
+            cgl.bindTexture(cgl.TEXTURE_2D, tex);
+            cgl.texImage2D(cgl.TEXTURE_2D, 0, cgl.RGBA, cgl.RGBA, cgl.UNSIGNED_BYTE, off);
+            cgl.generateMipmap(cgl.TEXTURE_2D);
+            tex.ready = true;
+            loaded++;
+            if (loaded >= 6) reveal();
+          };
+          img.onerror = () => {
+            loaded++;
+            if (loaded >= 6) reveal();
+          };
+          img.src = src;
+          return tex;
+        });
+
+        host.prepend(canvas);
+        setTimeout(reveal, 600);
+
+        const rowSpeeds = [-18, 14, -16];
+
+        drawContactMosaic = now => {
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cw = Math.round(W * dpr);
+          const ch = Math.round(H * dpr);
+
+          if (canvas.width !== cw || canvas.height !== ch) {
+            canvas.width = cw;
+            canvas.height = ch;
+          }
+
+          cgl.viewport(0, 0, canvas.width, canvas.height);
+          cgl.clearColor(0, 0, 0, 0);
+          cgl.clear(cgl.COLOR_BUFFER_BIT);
+
+          const gapY = Math.max(10, Math.round(H * .022));
+          const gapX = Math.max(10, Math.round(W * .014));
+          const tileH = (H - gapY * 2) / 3 * .96;
+          const tileW = Math.max(tileH * .92, W / 5 - gapX);
+          const stepX = tileW + gapX;
+          const rowSpan = 6 * stepX;
+          const rad = mobileMq.matches ? 12 : 18;
+          const aa = 0.5 / dpr;
+          const tSec = calm ? 0 : now * .001;
+
+          cgl.uniform2f(CU.view, W, H);
+          cgl.uniform2f(CU.size, tileW, tileH);
+          cgl.uniform1f(CU.rad, rad);
+          cgl.uniform1f(CU.aa, aa);
+          cgl.uniform1f(CU.tube, 1);
+          cgl.uniform1f(CU.bulge, .045);
+          cgl.uniform1f(CU.curve, .14);
+          cgl.uniform1f(CU.scan, .12);
+          cgl.uniform1f(CU.vig, .24);
+
+          const mx = calm ? 0 : pointerX * 18;
+          const my = calm ? 0 : pointerY * 12;
+
+          for (let r = 0; r < 3; r++) {
+            const rowY = (r - 1) * (tileH + gapY) + my;
+            const speed = rowSpeeds[r];
+            const dir = Math.sign(speed);
+            const offset = tSec * speed;
+            const rowShift = r === 1 ? -mx : mx;
+
+            for (let k = 0; k < 6; k++) {
+              const tex = cTextures[r * 6 + k];
+              if (!tex.ready) continue;
+
+              const rawX = k * stepX + offset + rowShift;
+              const x = ((rawX % rowSpan) + rowSpan) % rowSpan - rowSpan * .5;
+              if (Math.abs(x) > W * .5 + tileW * .85) continue;
+
+              const side = Math.min(Math.abs(x) / (W * .5), 1);
+
+              cgl.bindTexture(cgl.TEXTURE_2D, tex);
+              cgl.uniform2f(CU.c, 0, rowY);
+              cgl.uniform1f(CU.x, x);
+              cgl.uniform1f(CU.s, dir * .12);
+              cgl.uniform1f(CU.par, (x / W) * .06);
+              cgl.uniform1f(CU.bleed, 4 + 12 * side);
+              cgl.uniform1f(CU.gray, .25 + .75 * side);
+              cgl.uniform1f(CU.imgRatio, tex.ratio);
+
+              cgl.drawArrays(cgl.TRIANGLES, 0, vCount);
+            }
+          }
+        };
+        return;
+      }
+    }
+  }
+
+  /* Fallback CSS si WebGL indisponible */
   const mosaic = document.createElement('div');
   mosaic.className = 'contact-mosaic';
 
@@ -1767,7 +2082,7 @@ function initContactMosaic() {
     mosaic.append(row);
   }
 
-  host.append(mosaic);
+  host.prepend(mosaic);
   setTimeout(reveal, 600);
 }
 

@@ -102,6 +102,34 @@ body.panel-open #home {
   pointer-events: none;
 }
 
+/* Grille lumineuse optique qui suit la souris (adaptée par page) */
+.optical-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  --grid-line: rgba(242, 237, 228, .15);
+  --grid-glow: rgba(242, 237, 228, .08);
+  --grid-size: 64px;
+  --grid-radius: 380px;
+  background:
+    radial-gradient(circle calc(var(--grid-radius) * .78) at var(--gx, 50%) var(--gy, 42%), var(--grid-glow), transparent 70%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size);
+  mask-image: radial-gradient(circle var(--grid-radius) at var(--gx, 50%) var(--gy, 42%), #000 0%, rgba(0, 0, 0, .24) 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle var(--grid-radius) at var(--gx, 50%) var(--gy, 42%), #000 0%, rgba(0, 0, 0, .24) 55%, transparent 100%);
+}
+
+#cursor-grid {
+  z-index: -1;
+  transition: opacity .45s ease;
+}
+
+body.panel-open #cursor-grid {
+  --grid-line: rgba(242, 237, 228, .18);
+  --grid-glow: rgba(242, 237, 228, .10);
+}
+
 #dust {
   position: fixed;
   inset: 0;
@@ -332,6 +360,19 @@ header > :last-child {
 
 #serie.instant {
   transition: none !important;
+}
+
+.serie-grid {
+  z-index: 0;
+  --grid-line: rgba(23, 23, 23, .11);
+  --grid-glow: rgba(23, 23, 23, .04);
+  --grid-size: 56px;
+  --grid-radius: 340px;
+}
+
+#serie > :not(.serie-grid) {
+  position: relative;
+  z-index: 1;
 }
 
 .hero {
@@ -802,7 +843,7 @@ header > :last-child {
   overflow-x: hidden;
 }
 
-/* Mosaïque floutée animée en fond de la page Contact */
+/* Mosaïque WebGL CRT animée en fond de la page Contact */
 .contact-bg {
   position: absolute;
   inset: 0;
@@ -811,15 +852,30 @@ header > :last-child {
   z-index: 0;
 }
 
+#contact-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+
+#contact-gl.ready {
+  opacity: 1;
+}
+
 .contact-bg::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: radial-gradient(
     ellipse 75% 65% at 50% 50%,
-    rgba(8, 8, 10, .78) 0%,
-    rgba(8, 8, 10, .50) 60%,
-    rgba(8, 8, 10, .78) 100%
+    rgba(8, 8, 10, .74) 0%,
+    rgba(8, 8, 10, .44) 58%,
+    rgba(8, 8, 10, .76) 100%
   );
 }
 
@@ -884,9 +940,17 @@ header > :last-child {
   to   { transform: translate3d(-50%, 0, 0); }
 }
 
+.contact-bg-grid {
+  position: absolute;
+  z-index: 2;
+  --grid-line: rgba(242, 237, 228, .14);
+  --grid-glow: rgba(242, 237, 228, .07);
+  --grid-radius: 340px;
+}
+
 .contact-inner {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   width: 100%;
   max-width: 1040px;
 }
@@ -1084,14 +1148,9 @@ header > :last-child {
 
 .about-bg-grid {
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle 300px at var(--ax, 50%) var(--ay, 42%), rgba(242, 237, 228, .09), transparent 70%),
-    linear-gradient(to right, rgba(242, 237, 228, .16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(242, 237, 228, .16) 1px, transparent 1px);
-  background-size: 100% 100%, 64px 64px, 64px 64px;
-  mask-image: radial-gradient(circle 380px at var(--ax, 50%) var(--ay, 42%), #000 0%, rgba(0, 0, 0, .24) 55%, transparent 100%);
-  -webkit-mask-image: radial-gradient(circle 380px at var(--ax, 50%) var(--ay, 42%), #000 0%, rgba(0, 0, 0, .24) 55%, transparent 100%);
+  z-index: 1;
+  --grid-line: rgba(242, 237, 228, .16);
+  --grid-glow: rgba(242, 237, 228, .09);
 }
 
 .about-inner {
@@ -1132,20 +1191,48 @@ header > :last-child {
   display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 22px 36px rgba(0, 0, 0, .58));
 }
 
 .deck-card {
   position: absolute;
   inset: 0;
-  border-radius: 14px;
+  border-radius: var(--r);
   overflow: hidden;
-  border: 1px solid #ffffff26;
+  border: 0;
   background: #101014;
-  box-shadow: 0 18px 44px #00000080;
-  will-change: transform, opacity;
+  clip-path: url(#crt-card-clip);
+  -webkit-clip-path: url(#crt-card-clip);
+  will-change: transform, opacity, filter;
   transition:
     transform .62s cubic-bezier(.22, 1, .36, 1),
-    opacity .45s ease;
+    opacity .45s ease,
+    filter .55s cubic-bezier(.22, 1, .36, 1);
+}
+
+.deck-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 75% 45% at 50% 8%,
+      rgba(255, 255, 255, .07),
+      transparent 65%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, .035) 0 1px,
+      transparent 1px 4px
+    ),
+    radial-gradient(
+      ellipse 88% 88% at 50% 50%,
+      transparent 52%,
+      rgba(8, 8, 10, .42) 100%
+    );
 }
 
 .deck-card img {
@@ -1158,49 +1245,56 @@ header > :last-child {
 
 .deck-card[data-pos="0"] {
   z-index: 5;
-  transform: translate3d(0, 0, 0) rotate(-1.5deg) scale(1);
+  transform: translate3d(0, 0, 0) rotate(-1.5deg) rotateY(0deg) scale(1);
   opacity: 1;
+  filter: grayscale(0) brightness(1) blur(0);
 }
 
 .deck-card[data-pos="1"] {
   z-index: 4;
-  transform: rotate(5.5deg) translate3d(16px, 6px, 0) scale(.97);
+  transform: rotate(5.5deg) translate3d(18px, 6px, -16px) rotateY(-12deg) scale(.97);
   opacity: .82;
+  filter: grayscale(.9) brightness(.84) blur(.7px);
 }
 
 .deck-card[data-pos="2"] {
   z-index: 3;
-  transform: rotate(-7.5deg) translate3d(-16px, 10px, 0) scale(.94);
+  transform: rotate(-7.5deg) translate3d(-18px, 10px, -26px) rotateY(12deg) scale(.94);
   opacity: .62;
+  filter: grayscale(1) brightness(.72) blur(1.5px);
 }
 
 .deck-card[data-pos="3"] {
   z-index: 2;
-  transform: translate3d(0, 12px, 0) rotate(2deg) scale(.9);
+  transform: translate3d(0, 12px, -34px) rotate(2deg) scale(.9);
   opacity: 0;
+  filter: grayscale(1) brightness(.6) blur(2px);
 }
 
 .deck-card[data-pos="4"] {
   z-index: 1;
-  transform: translate3d(0, 14px, 0) rotate(-2deg) scale(.9);
+  transform: translate3d(0, 14px, -40px) rotate(-2deg) scale(.9);
   opacity: 0;
+  filter: grayscale(1) brightness(.6) blur(2px);
 }
 
 .deck-card.is-leaving,
 .deck-card.is-leaving-left {
   z-index: 6;
   opacity: .92;
+  filter: grayscale(.45) brightness(.92) blur(.4px);
   transition:
     transform .22s cubic-bezier(.4, 0, .2, 1),
-    opacity .22s ease;
+    opacity .22s ease,
+    filter .22s ease;
 }
 
 .deck-card.is-leaving {
-  transform: translate3d(40%, -12px, 0) rotate(11deg) scale(.95);
+  transform: translate3d(40%, -12px, 12px) rotate(11deg) rotateY(-14deg) scale(.95);
 }
 
 .deck-card.is-leaving-left {
-  transform: translate3d(-40%, -12px, 0) rotate(-11deg) scale(.95);
+  transform: translate3d(-40%, -12px, 12px) rotate(-11deg) rotateY(14deg) scale(.95);
 }
 
 .about-manifesto {
@@ -1445,15 +1539,24 @@ header > :last-child {
     flex-direction: column;
     align-items: flex-start;
   }
-
-  .about-bg-grid {
-    --ax: 50%;
-    --ay: 28%;
-    background-size: 100% 100%, 48px 48px, 48px 48px;
-  }
 }
 
 @media (hover: none), (max-width: 700px) {
+  .optical-grid {
+    --gx: 50%;
+    --gy: 34%;
+    --grid-size: 48px;
+    --grid-radius: 300px;
+  }
+
+  .about-bg-grid {
+    --gy: 28%;
+  }
+
+  .serie-grid {
+    --grid-line: rgba(23, 23, 23, .07);
+  }
+
   .archive-preview {
     display: none;
   }
