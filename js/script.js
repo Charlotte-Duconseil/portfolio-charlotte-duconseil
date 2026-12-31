@@ -1176,6 +1176,7 @@ function show(index, card) {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       himgEl.style.transform = 'none';
+      fitTitle();
       const to = himgEl.getBoundingClientRect();
 
       fly(S[index].img, from, to, () => {
@@ -1349,33 +1350,45 @@ $('next').onclick = async () => {
     ? HOME[mod(slot + 1)]
     : (activeProject + 1) % S.length;
   const nextSlot = homeIndexOf(nextIndex);
+  const sections = [...serieEl.children].filter(el => !el.classList.contains('serie-grid'));
+  let fadeAnims = [];
   let heroAnim = null;
 
   try {
     if (!calm) {
-      heroAnim = himgEl.animate(
-        [
-          { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' },
-          { opacity: 0, filter: 'blur(12px)', transform: 'scale(1.025)' }
-        ],
+      fadeAnims = sections.map(el => el.animate(
+        [{ opacity: 1 }, { opacity: 0 }],
         {
-          duration: 450,
+          duration: 220,
           easing: 'cubic-bezier(.4, 0, .8, .2)',
           fill: 'forwards'
         }
-      );
-      await heroAnim.finished;
-      himgEl.style.opacity = '0';
-      heroAnim.cancel();
+      ));
+      await Promise.all(fadeAnims.map(anim => anim.finished));
     }
 
     serieEl.classList.remove('opened');
+    himgEl.style.transform = '';
+    himgEl.style.opacity = '0';
     fill(nextIndex);
     if (nextSlot >= 0) pos = target = nextSlot;
     panel('serie');
+
+    await Promise.race([
+      himgEl.decode().catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, 250))
+    ]);
+
+    fadeAnims.forEach(anim => anim.cancel());
+    fadeAnims = [];
     void serieEl.offsetWidth;
+    fitTitle();
 
     await new Promise(resolve => requestAnimationFrame(resolve));
+
+    if (activePanelId === 'serie') {
+      serieEl.classList.add('opened');
+    }
 
     if (!calm) {
       heroAnim = himgEl.animate(
@@ -1384,7 +1397,7 @@ $('next').onclick = async () => {
           { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }
         ],
         {
-          duration: 750,
+          duration: 680,
           easing: 'cubic-bezier(.16, 1, .3, 1)'
         }
       );
@@ -1395,6 +1408,7 @@ $('next').onclick = async () => {
   } catch (error) {
     console.warn('Transition interrompue :', error);
   } finally {
+    fadeAnims.forEach(anim => anim.cancel());
     if (heroAnim) heroAnim.cancel();
     himgEl.style.opacity = '';
     himgEl.style.filter = '';
